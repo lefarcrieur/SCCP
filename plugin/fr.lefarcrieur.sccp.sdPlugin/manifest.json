@@ -1,0 +1,59 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "fr.lefarcrieur.sccp",
+  "Name": "SCCP",
+  "Version": "0.4.0.0",
+  "Author": "Lefarcrieur",
+  "Description": "Commandes Star Citizen. Projet non officiel, ni approuvé ni soutenu par Roberts Space Industries ou Cloud Imperium Games.",
+  "Category": "SCCP",
+  "CategoryIcon": "images/categorie",
+  "Icon": "images/plugin",
+  "CodePath": "bin/plugin.mjs",
+  "SDKVersion": 3,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24"
+  },
+  "Actions": [
+    {
+      "UUID": "fr.lefarcrieur.sccp.commande",
+      "Name": "Commande",
+      "Icon": "images/commande",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "PropertyInspectorPath": "ui/commande.html",
+      "States": [
+        {
+          "Image": "images/commande-touche",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "fr.lefarcrieur.sccp.information",
+      "Name": "Information",
+      "Icon": "images/information",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "PropertyInspectorPath": "ui/information.html",
+      "States": [
+        {
+          "Image": "images/information-touche",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+﻿SCCP – Star Citizen Control Panel
+
+Projet non officiel et indépendant, ni approuvé ni soutenu par Roberts Space Industries ou Cloud Imperium Games. Gratuit.
+
+Ce que fait SCCP : il affiche les informations de votre partie et envoie au jeu les commandes que vous touchez, rien de plus.
+Limites : il dépend de l'interface de télémétrie de Star Citizen, qui peut changer à chaque mise à jour du jeu.
+À FAIRE PAR VOUS : le paramétrage. SCCP démarre avec une sélection de boutons et des seuils d'alerte d'exemple. Adaptez-les à votre façon de jouer avec MODIFIER et RÉGLAGES, et vérifiez en jeu que chaque bouton fait ce que vous attendez.
+Vos données : SCCP lit les fichiers du jeu sans les modifier. La télémétrie, les réglages et le journal de bord restent sur votre PC (%APPDATA%\sccp). Rien n'est envoyé sur Internet. Le journal peut être effacé dans l'application.
+
+------------------------------------------------------------
+
+Unofficial, independent project, neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games. Free of charge.
+
+What SCCP does: it shows your game information and sends the game the commands you tap, nothing more.
+Limits: it relies on Star Citizen's telemetry interface, which may change with any game update.
+UP TO YOU: the setup. SCCP starts with a sample set of buttons and alert thresholds. Adapt them to the way you play with EDIT and SETTINGS, and check in game that each button does what you expect.
+Your data: SCCP reads game files without modifying them. Telemetry, settings and logbook stay on your PC (%APPDATA%\sccp). Nothing is sent over the Internet. The logbook can be erased in the application.

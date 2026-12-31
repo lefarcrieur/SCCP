@@ -1,0 +1,8 @@
+node_modules/
+config.local.json
+jeu/
+affichage.local.json
+dist/
+plugin/*/commun/
+logs/
+plugin/*/ui/listes.js*

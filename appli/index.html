@@ -1,0 +1,422 @@
+<meta charset="utf-8">
+<link rel="stylesheet" href="polices/polices.css">
+<style>
+  :root { --accent: #b4c2ce }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #07090b; color: #dfe5e8;
+    font-family: 'Rajdhani', 'Bahnschrift SemiCondensed', sans-serif; font-weight: 500;
+    letter-spacing: .1em; user-select: none }
+  button { font: inherit; letter-spacing: inherit; font-size: 22px; color: #dfe5e8; background: #14181d;
+    border: 1.5px solid #353a41; border-radius: 4px 14px; touch-action: none; cursor: pointer }
+
+  /* La scène est dessinée en 2560 × 720 puis mise à la taille de la fenêtre */
+  #scene { position: absolute; left: 50%; top: 50%; width: 2560px; height: 720px; overflow: hidden;
+    background: radial-gradient(circle, #1d222a 1.3px, transparent 1.5px) 0 0 / 20px 20px,
+      radial-gradient(ellipse 900px 480px at 970px 420px, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%), #07090b }
+  #scene div, #scene > button, #scene > span, #pages button, #pages > div > span { position: absolute }
+
+  #trait { left: 155px; top: 14px; width: 2px; height: 692px;
+    background: linear-gradient(180deg, transparent, #4a535d 8%, #4a535d 92%, transparent) }
+  #etat { left: 8px; top: 8px; width: 144px; height: 40px; display: flex; align-items: center;
+    justify-content: center; text-align: center; font-size: 13px; line-height: 1.1; color: #8b9199 }
+
+  #scene #onglets { left: 14px; top: 52px; width: 132px; height: 476px; display: flex; flex-direction: column; gap: 8px }
+  #onglets button { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 4px; font-size: 16px; color: #8b9199; border-radius: 4px 18px;
+    background: linear-gradient(180deg, #161a1f, #0d0f12); border-color: #2c3239 }
+  #onglets button.choisi { color: #fff; border-color: var(--accent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 18%, transparent), color-mix(in srgb, var(--accent) 3%, transparent));
+    box-shadow: inset 0 0 22px color-mix(in srgb, var(--accent) 19%, transparent), 0 0 10px color-mix(in srgb, var(--accent) 20%, transparent) }
+  #onglets button[data-mode]::after { content: attr(data-mode); position: absolute; bottom: -1px; left: 50%;
+    transform: translateX(-50%); font-size: 11px; font-weight: 700; color: #0b0d10; background: var(--accent);
+    border-radius: 7px 7px 0 0; padding: 0 14px }
+  #onglets button.manuel::after { background: #e8b45c }
+  #scene > #etat.connecte { color: #5fd68a }
+  svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.5;
+    stroke-linecap: round; stroke-linejoin: round; pointer-events: none }
+  #onglets svg, .rail svg { width: 30px; height: 30px }
+
+  #scene > .rail { left: 14px; width: 132px; height: 78px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px; font-size: 15px; color: #aab2ba;
+    background: none; border-color: #2c3239; border-radius: 14px }
+  #ouvrir-reglages { top: 540px }
+  #quitter { top: 628px }
+  #scene > #quitter { color: #f0826c }
+
+  .cadre { background: linear-gradient(180deg, #1c1f24, #0e1013); border: 1.5px solid #353a41; border-radius: 16px }
+  .cadre h4 { margin: 12px 20px; font-size: 15px; letter-spacing: .3em; color: var(--accent) }
+  .cadre p { margin: 0 20px; font-size: 18px; color: #6c737b }
+
+  /* Les boutons du jeu */
+  #scene .emplacement { width: 200px; height: 104px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px; padding: 4px; line-height: 1.05;
+    border: 2px solid color-mix(in srgb, var(--c) 75%, transparent); border-radius: 18px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 20%, #0c0e11), color-mix(in srgb, var(--c) 6%, #0c0e11));
+    box-shadow: inset 0 0 24px color-mix(in srgb, var(--c) 20%, transparent), 0 0 8px color-mix(in srgb, var(--c) 18%, transparent) }
+  #scene .emplacement.bas { width: 180px; height: 78px; flex-direction: row; gap: 10px }
+  .emplacement::before { content: ''; position: absolute; top: -1px; left: 16%; width: 68%; height: 2px;
+    background: #ffffffaa; box-shadow: 0 0 12px 2px #ffffff55 }
+  .emplacement svg { color: var(--c); filter: drop-shadow(0 0 7px var(--c)) }
+  .emplacement .nom { font-weight: 600; font-size: 20px; text-transform: uppercase; text-align: center;
+    text-shadow: 0 0 10px #ffffff55; overflow: hidden; max-height: 42px; pointer-events: none }
+  .emplacement .nom.long { font-size: 15px; max-height: 52px; max-width: 100%; letter-spacing: .02em }
+  #scene > #ouvrir-reglages { letter-spacing: .01em; font-size: 14px }
+  .emplacement .raccourci { font-size: 13px; font-weight: 400; color: #aab4b9;
+    border: 1px solid #ffffff33; border-radius: 6px; padding: 0 7px; pointer-events: none }
+  #scene .emplacement.vide { border: 2px dashed #7f8b9566; background: none; box-shadow: none; font-size: 40px; color: #7f8b95 }
+  .emplacement.vide::before { display: none }
+  #scene .emplacement.danger { border-style: double; border-width: 5px }
+  /* Fonction active : le bouton se remplit de sa propre couleur */
+  #scene .emplacement.allume { border-color: color-mix(in srgb, var(--c) 50%, #fff); color: #0b0d10;
+    background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 78%, #000));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--c) 60%, transparent) }
+  .emplacement.allume svg { color: #0b0d10; filter: none; stroke-width: 1.9 }
+  .emplacement.allume .nom { text-shadow: none }
+  .emplacement.allume .raccourci { color: #0b0d10; border-color: #0b0d1066 }
+  #scene .emplacement.arme { background: #c33; border-color: #fbb }
+
+  #scene #retour { left: 560px; top: 112px; width: 820px; text-align: center; font-size: 18px; color: #aab2ba }
+
+  #scene > #emotes { left: 164px; top: 14px; width: 2382px; height: 692px; z-index: 5;
+    background: #101215; border: 1.5px solid #353a41; border-radius: 16px }
+  #emotes h3 { position: absolute; left: 30px; top: 4px; margin: 18px 0; font-size: 32px }
+  #emotes button { position: absolute; border-radius: 4px 16px; white-space: nowrap }
+  #emotes button.ici { border-color: var(--accent); box-shadow: inset 0 0 22px color-mix(in srgb, var(--accent) 22%, transparent) }
+  #emotes .emote { width: 278px; height: 104px; font-size: 23px; text-transform: uppercase }
+  #emotes span { position: absolute }
+
+  #confirmation { position: absolute; inset: 0; background: #000b; z-index: 20 }
+  #confirmation div { left: 930px; top: 220px; width: 700px; height: 280px; text-align: center;
+    background: linear-gradient(180deg, #1c1f24, #0e1013); border: 1.5px solid #59606a; border-radius: 8px 32px }
+  #confirmation p { font-size: 36px; margin-top: 50px }
+  #confirmation button { position: absolute; top: 160px; width: 270px; height: 80px; font-size: 24px }
+  #non { left: 60px }
+  #oui { left: 370px; border: 2px solid #f0826c; background: #f0826c26; color: #ffd5cc }
+
+</style>
+
+<div id="scene">
+  <div id="trait"></div>
+  <span id="etat">Démarrage...</span>
+  <div id="onglets"></div>
+  <button id="ouvrir-reglages" class="rail"></button>
+  <button id="quitter" class="rail"></button>
+
+  <div class="cadre" style="left:164px;top:14px;width:1610px;height:92px">
+    <h4>CONTRACT</h4>
+  </div>
+
+  <div id="pages"></div>
+  <span id="retour"></span>
+
+  <div id="emotes" hidden></div>
+
+  <div id="confirmation" hidden>
+    <div><p>Fermer SCCP ?</p><button id="non">ANNULER</button><button id="oui">QUITTER</button></div>
+  </div>
+</div>
+
+<script src="../commun/langue.js"></script>
+<script>
+  // Nom de page du jeu -> onglet
+  const ONGLETS = { Player: 'On foot', Emotes: 'On foot', Ship: 'Flight', Flight: 'Flight',
+    Modes: 'Flight', Power: 'Flight', Seat: 'Flight', Scanning: 'Scan', Mining: 'Mining', Salvage: 'Salvage' }
+  const FIXES = ['On foot', 'Flight', 'Scan', 'Mining', 'Salvage']
+
+  const ICONES = {
+    ammo: '<path d="M7 21V9l2-5 2 5v12zM13 21V9l2-5 2 5v12zM7 17h4M13 17h4"/>',
+    screen: '<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M7 9h6M7 13h10M9 21h6"/>',
+    torch: '<path d="M4 9h8l4-3v12l-4-3H4zM19 8l3-2M19 12h3M19 16l3 2"/>',
+    map: '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="20" cy="5" r="1.5"/>',
+    wipe: '<path d="M3 14a10 10 0 0 1 18 0M12 19L7 9"/><circle cx="12" cy="19" r="1.5"/>',
+    bag: '<rect x="5" y="8" width="14" height="13" rx="3"/><path d="M9 8V5h6v3M5 14h14"/>',
+    helmet: '<path d="M5 17v-5a7 7 0 0 1 14 0v5l-3 3H8zM8 11h8v4H8z"/>',
+    exit: '<path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4"/>',
+    bulb: '<path d="M9 17h6M10 21h4M8 14a6 6 0 1 1 8 0l-1 3H9z"/>',
+    gear: '<path d="M8 5h8M9 5L6 19M15 5l3 14M3 19h6M15 19h6"/>',
+    scan: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l7-6"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',
+    pick: '<path d="M3 9C8 3 16 3 21 9C16 7 8 7 3 9zM12 7.5V21"/>',
+    recycle: '<path d="M7 19H4.8a1.8 1.8 0 0 1-1.6-2.7L7 9.5M11 19h8.2a1.8 1.8 0 0 0 1.6-2.7l-1.3-2.2M14 16l-3 3 3 3M8.3 13.6L7.2 9.5 3.1 10.6M9.3 5.8l1.1-1.9a1.8 1.8 0 0 1 3.1 0l4 6.9M13.4 9.6l4.1 1.1 1.1-4.1"/>',
+    cog: '<path d="M19.11 9.96L21.88 10.44V13.56L19.11 14.04L18.47 15.59L20.09 17.88L17.88 20.09L15.59 18.47L14.04 19.11L13.56 21.88H10.44L9.96 19.11L8.41 18.47L6.12 20.09L3.91 17.88L5.53 15.59L4.89 14.04L2.12 13.56V10.44L4.89 9.96L5.53 8.41L3.91 6.12L6.12 3.91L8.41 5.53L9.96 4.89L10.44 2.12H13.56L14.04 4.89L15.59 5.53L17.88 3.91L20.09 6.12L18.47 8.41Z"/><circle cx="12" cy="12" r="3.2"/>',
+    cross: '<path d="M6 6l12 12M18 6L6 18"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/>'
+  }
+  const ICONE_ONGLET = { 'On foot': 'helmet', Flight: 'map', Scan: 'scan', Mining: 'pick', Salvage: 'recycle' }
+  const BLEU = '#5bbbe6', OR = '#e8b45c', VIOLET = '#ab97ee', ROUGE = '#f0826c'
+  // Le premier mot reconnu dans le nom de la commande choisit l'icône et la couleur
+  const STYLES = [
+    [/salvage|scrap/, 'recycle', OR], [/mining/, 'pick', OR], [/helmet/, 'helmet', BLEU],
+    [/repool|reload|ammo|decoy|noise|countermeasure/, 'ammo', OR], [/flashlight|torch/, 'torch', OR],
+    [/light/, 'bulb', OR], [/scan|ping/, 'scan', VIOLET], [/map|quantum/, 'map', BLEU],
+    [/inventory|port/, 'bag', VIOLET], [/wipe|visor/, 'wipe', VIOLET], [/eject|destruct/, 'exit', ROUGE],
+    [/exit|door|seat/, 'exit', BLEU], [/shield/, 'shield', BLEU], [/landing|gear|vtol/, 'gear', BLEU],
+    [/weapon|missile|gun|holster|fire/, 'scan', ROUGE], [/engine|power/, 'bulb', OR]
+  ]
+  // Couleur d'interface choisie par l'utilisateur
+  function teinter (couleur) {
+    document.documentElement.style.setProperty('--accent', couleur)
+    try { localStorage.setItem('couleur', couleur) } catch {}
+  }
+  function couleurChoisie () {
+    try {
+      const c = localStorage.getItem('couleur')
+      if (/^#[0-9a-f]{6}$/i.test(c)) return c
+    } catch {}
+    return '#b4c2ce'
+  }
+  teinter(couleurChoisie())
+
+  // Noms plus clairs que les abréviations du jeu (liste à compléter)
+  const NOMS = { toggle_flashlight: 'Flashlight', pc_pit_inventory: 'Inventory', visor_wipe: 'Wipe Visor',
+    mobiglas: 'MobiGlas', v_starmap: 'Starmap', v_lights: 'Lights', v_lights_on: 'Lights On',
+    v_lights_off: 'Lights Off', emote_attention: 'Attention', emote_atease: 'At Ease' }
+  // Emotes : nom complet tiré de l'identifiant (emote_thank_you -> Thank You)
+  const estEmote = b => b.page === 'Emotes' || /^emote_/i.test(b.action)
+  let nomsJeu = {}   // noms tirés de la traduction installée dans le jeu
+  const nomDe = b => nomsJeu[b.action] || nomOrigine(b)
+  const nomOrigine = b => NOMS[b.action] || (/^emote_/i.test(b.action)
+    ? b.action.slice(6).split('_').map(m => m.charAt(0).toUpperCase() + m.slice(1)).join(' ')
+    : b.libelle.replace(/\\n/g, ' '))
+  function styleDe (b) {
+    const cle = (b.action + ' ' + nomOrigine(b)).toLowerCase()
+    return STYLES.find(s => s[0].test(cle)) || [null, 'screen', BLEU]
+  }
+  function ongletDe (b) {
+    if (/salvage/i.test(b.action)) return 'Salvage'
+    if (/mining/i.test(b.action)) return 'Mining'
+    return ONGLETS[b.page] || 'Autres'
+  }
+  function touches (combinaison) {
+    const noms = { lshift: 'Shift', rshift: 'Shift D', lalt: 'Alt', ralt: 'AltGr', lctrl: 'Ctrl', rctrl: 'Ctrl D' }
+    return combinaison.split('+').map(n => noms[n] || n.toUpperCase()).join(' + ')
+  }
+
+  function dessin (nom) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    s.setAttribute('viewBox', '0 0 24 24')
+    s.innerHTML = ICONES[nom]
+    return s
+  }
+
+  const panneaux = {}
+  const boutonsOnglet = {}
+  let auto = true
+  let situation = null
+  let courant = 'On foot'
+
+  const temoins = {}
+  let allumes = []
+  function peindre () {
+    for (const [action, bouton] of Object.entries(temoins)) {
+      bouton.classList.toggle('allume', allumes.includes(action))
+    }
+  }
+  sccp.surVoyants(liste => { allumes = liste; peindre() })
+
+  const texte = (id, t) => { document.getElementById(id).textContent = t }
+  function creer (balise, contenu, classe) {
+    const e = document.createElement(balise)
+    e.textContent = contenu
+    if (classe) e.className = classe
+    return e
+  }
+
+  // L'onglet affiché porte la mention AUTO ou MANUEL
+  function marquer () {
+    for (const n in boutonsOnglet) {
+      boutonsOnglet[n].classList.toggle('choisi', n === courant)
+      boutonsOnglet[n].classList.toggle('manuel', n === courant && !auto)
+      if (n === courant) boutonsOnglet[n].dataset.mode = tr(auto ? 'AUTO' : 'MANUEL')
+      else delete boutonsOnglet[n].dataset.mode
+    }
+  }
+
+  function montrer (nom) {
+    if (!panneaux[nom]) return
+    // Le jeu répète la situation en continu : on ne ferme les emotes que si l'onglet change
+    if (nom !== courant) document.getElementById('emotes').hidden = true
+    courant = nom
+    // Choisit le centre et le panneau de droite : personnage à pied, vaisseau sinon
+    document.getElementById('scene').dataset.vue = nom === 'On foot' ? 'pied' : 'vol'
+    for (const n in panneaux) panneaux[n].hidden = n !== nom
+    marquer()
+  }
+
+  // Toucher un autre onglet passe en manuel ; toucher l'onglet MANUEL, ou celui
+  // que le jeu choisirait, revient en automatique
+  function choisir (nom) {
+    document.getElementById('emotes').hidden = true
+    auto = nom === situation || (!auto && nom === courant)
+    montrer(auto && panneaux[situation] ? situation : nom)
+  }
+
+  // La télémétrie envoie soit un message, soit le rythme cardiaque
+  let dernierEtat = 'Démarrage...'
+  function etat (message) {
+    dernierEtat = message
+    const coeur = /♥|❤|bpm|cardiaque|heart/i.test(message)
+    const zone = document.getElementById('etat')
+    zone.textContent = coeur ? tr('● CONNECTÉ') : tr(message)
+    zone.classList.toggle('connecte', coeur)
+  }
+
+  sccp.surEtat(etat)
+  sccp.surOnglet(nom => { situation = nom; if (auto) montrer(nom); marquer() })
+  addEventListener('contextmenu', e => e.preventDefault())
+  for (const type of ['pointerup', 'pointercancel']) {
+    addEventListener(type, e => { if (e.pointerType === 'touch') sccp.rendreCurseur() })
+  }
+
+  let effacement
+  function annoncer (message) {
+    texte('retour', message)
+    clearTimeout(effacement)
+    effacement = setTimeout(() => texte('retour', ''), 4000)
+  }
+
+  function boutonAction (b) {
+    const libelle = nomDe(b)
+    const [, icone, couleur] = styleDe(b)
+    const bouton = creer('button', '', 'emplacement' + (b.confirmer ? ' danger' : ''))
+    bouton.style.setProperty('--c', couleur)
+    bouton.append(dessin(icone), creer('span', libelle, 'nom' + (libelle.length > (b.combinaison !== undefined ? 14 : 18) ? ' long' : '')))
+    if (b.combinaison !== undefined) {
+      bouton.append(creer('small', b.combinaison ? touches(b.combinaison) : tr('non assigné'), 'raccourci'))
+    }
+    let minuterie
+    const annuler = () => { clearTimeout(minuterie); bouton.classList.remove('arme') }
+    bouton.onpointerdown = () => {
+      if (b.confirmer) minuterie = setTimeout(() => bouton.classList.add('arme'), 1500)
+    }
+    bouton.onpointerup = () => {
+      const pret = !b.confirmer || bouton.classList.contains('arme')
+      annuler()
+      if (pret) sccp.action(b.action).then(r => annoncer(libelle + ' : ' + trMessage(r)))
+    }
+    bouton.onpointercancel = annuler
+    bouton.onpointerleave = annuler
+    return bouton
+  }
+
+  // Les 23 emplacements : deux colonnes en arc de chaque côté, puis 3 en bas
+  const PLACES = []
+  const ARC = [60, 22, 0, 22, 60]
+  for (const colonne of [0, 1]) {
+    for (let i = 0; i < 5; i++) {
+      PLACES.push([166 + ARC[i] + colonne * 212, 124 + i * 118])
+      PLACES.push([1574 - ARC[i] - colonne * 212, 124 + i * 118])
+    }
+  }
+  for (let i = 0; i < 3; i++) PLACES.push([696 + i * 190, 628])
+
+  function placer (element, i) {
+    element.style.left = PLACES[i][0] + 'px'
+    element.style.top = PLACES[i][1] + 'px'
+    if (i >= 20) element.classList.add('bas')
+    return element
+  }
+
+  function ajouterOnglet (nom) {
+    panneaux[nom] = document.createElement('div')
+    document.getElementById('pages').append(panneaux[nom])
+    boutonsOnglet[nom] = creer('button', '')
+    boutonsOnglet[nom].append(dessin(ICONE_ONGLET[nom] || 'screen'), nom.toUpperCase())
+    boutonsOnglet[nom].onclick = () => choisir(nom)
+    document.getElementById('onglets').append(boutonsOnglet[nom])
+  }
+
+  // Bouton EMOTES de la page On foot (réglable dans Réglages > Boutons > Emotes)
+  function menuEmotes () {
+    try { return localStorage.getItem('menuEmotes') !== 'non' } catch { return true }
+  }
+
+  const CATEGORIES_EMOTES = [
+    ['Salutations', /greet|hello|wave|bow|thank|bye|hi$/],
+    ['Réactions', /agree|disagree|angry|bored|cry|gasp|laugh|cheer|clap|yes|no$|shrug|fail|thumb|sad|happy|surprise/],
+    ['Signaux', /salute|atease|attention|come|forward|hold|left|right|stop|regroup|point|wait|follow|go$/],
+    ['Attitudes', /blah|burp|chicken|dance|flex|flirt|sit|sleep|smell|taunt|threat|whistle|rude|kiss/]
+  ]
+  const categorieEmote = b => {
+    const nom = b.action.replace(/^emote_/i, '').replace(/_/g, '').toLowerCase()
+    const trouve = CATEGORIES_EMOTES.find(c => c[1].test(nom))
+    return trouve ? trouve[0] : 'Autres'
+  }
+
+  const panneauEmotes = document.getElementById('emotes')
+  let emotes = []
+  let filtre = 'Toutes'
+  let pageEmotes = 0
+
+  function bouton (x, y, l, h, contenu, action, classe) {
+    const b = creer('button', contenu, classe)
+    b.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + l + 'px;height:' + h + 'px'
+    b.onclick = action
+    panneauEmotes.append(b)
+    return b
+  }
+
+  function dessinerEmotes () {
+    panneauEmotes.replaceChildren(creer('h3', 'Emotes'))
+    bouton(2170, 20, 180, 66, tr('FERMER'), () => { panneauEmotes.hidden = true }, '')
+    const presentes = [...CATEGORIES_EMOTES.map(c => c[0]), 'Autres']
+      .filter(c => emotes.some(e => categorieEmote(e) === c))
+    ;['Toutes', ...presentes].forEach((c, i) => {
+      bouton(220 + i * 232, 20, 220, 66, tr(c), () => { filtre = c; pageEmotes = 0; dessinerEmotes() },
+        c === filtre ? 'ici' : '')
+    })
+    const liste = emotes.filter(e => filtre === 'Toutes' || categorieEmote(e) === filtre)
+      .sort((a, b) => nomDe(a).localeCompare(nomDe(b)))
+    const pages = Math.max(1, Math.ceil(liste.length / 32))
+    pageEmotes = (pageEmotes + pages) % pages
+    liste.slice(pageEmotes * 32, (pageEmotes + 1) * 32).forEach((e, i) => {
+      bouton(30 + (i % 8) * 291, 108 + Math.floor(i / 8) * 118, 278, 104, nomDe(e), () => {
+        panneauEmotes.hidden = true
+        sccp.action(e.action).then(r => annoncer(nomDe(e) + ' : ' + trMessage(r)))
+      }, 'emote')
+    })
+    if (!liste.length) bouton(30, 108, 700, 104, tr('Aucune emote trouvée dans la liste des commandes'), () => {}, '')
+    if (pages > 1) {
+      bouton(960, 590, 90, 76, '◀', () => { pageEmotes--; dessinerEmotes() }, '')
+      const n = creer('span', tr('Page {p} sur {n}', { p: pageEmotes + 1, n: pages }))
+      n.style.cssText = 'left:1110px;top:614px;font-size:24px'
+      panneauEmotes.append(n)
+      bouton(1330, 590, 90, 76, '▶', () => { pageEmotes++; dessinerEmotes() }, '')
+    }
+  }
+
+  async function ouvrirEmotes () {
+    emotes = (await sccp.catalogue()).filter(estEmote)
+    pageEmotes = 0
+    panneauEmotes.hidden = false
+    dessinerEmotes()
+  }
+
+  auLangue(() => { document.querySelector('.cadre h4').textContent = tr('CONTRAT') })
+  auLangue(() => {
+    document.getElementById('ouvrir-reglages').replaceChildren(dessin('cog'), tr('RÉGLAGES'))
+    document.getElementById('quitter').replaceChildren(dessin('cross'), tr('QUITTER'))
+    document.querySelector('#confirmation p').textContent = tr('Fermer SCCP ?')
+    texte('non', tr('ANNULER'))
+    texte('oui', tr('QUITTER'))
+    etat(dernierEtat)
+  })
+  const confirmation = document.getElementById('confirmation')
+  document.getElementById('quitter').onclick = () => { confirmation.hidden = false }
+  document.getElementById('non').onclick = () => { confirmation.hidden = true }
+  document.getElementById('oui').onclick = () => window.close()
+
+  function ajuster () {
+    const echelle = Math.min(innerWidth / 2560, innerHeight / 720)
+    document.getElementById('scene').style.transform = 'translate(-50%, -50%) scale(' + echelle + ')'
+  }
+  addEventListener('resize', ajuster)
+  ajuster()
+</script>
+
+<script src="reglages.js"></script>
+<script src="alertes.js"></script>
+<script src="journal.js"></script>
+<script src="centre.js"></script>
+<script src="modifier.js"></script>

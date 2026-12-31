@@ -1,0 +1,107 @@
+// Dessine une touche dans le style des boutons de SCCP.
+// Le logiciel Stream Deck ne gère qu'un SVG simple : pas de CSS ni de flou, et le texte est converti en tracés.
+import { readFileSync } from 'node:fs'
+import opentype from 'opentype.js'
+import { ICONES } from './apparence.mjs'
+
+const { parse } = opentype
+
+const police = nom => {
+  const octets = readFileSync(new URL('../polices/rajdhani-' + nom + '-normal.woff', import.meta.url))
+  return parse(octets.buffer.slice(octets.byteOffset, octets.byteOffset + octets.byteLength))
+}
+const GRAS = [police('latin-700'), police('latin-ext-700')]
+const DEMI = [police('latin-600'), police('latin-ext-600')]
+const FIN = [police('latin-500'), police('latin-ext-500')]
+
+// Un texte centré, lettre par lettre pour garder l'espacement de SCCP
+function texte (chaine, y, taille, couleur, polices = GRAS) {
+  const lettres = [...chaine].map(c => {
+    const p = polices.find(f => f.charToGlyphIndex(c) > 0) || polices[0]
+    const g = p.charToGlyph(c)
+    return { g, largeur: g.advanceWidth * taille / p.unitsPerEm }
+  })
+  const ecart = taille * 0.06
+  const total = lettres.reduce((s, l) => s + l.largeur + ecart, -ecart)
+  const echelle = total > 118 ? 118 / total : 1
+  let x = 72 - total * echelle / 2
+  return lettres.map(l => {
+    const d = l.g.getPath(x, y, taille * echelle).toPathData(1)
+    x += (l.largeur + ecart) * echelle
+    return d ? `<path d="${d}" fill="${couleur}"/>` : ''
+  }).join('')
+}
+
+const largeur = (chaine, taille) => [...chaine].reduce((s, c) => {
+  const p = GRAS.find(f => f.charToGlyphIndex(c) > 0) || GRAS[0]
+  return s + p.charToGlyph(c).advanceWidth * taille / p.unitsPerEm + taille * 0.06
+}, 0)
+
+// Coupe un nom en trois lignes au plus, en réduisant les lettres s'il est long
+function couper (nom) {
+  for (const taille of [23, 19, 16]) {
+    const lignes = []
+    for (const mot of nom.toUpperCase().split(/\s+/)) {
+      const essai = lignes.length ? lignes[lignes.length - 1] + ' ' + mot : mot
+      if (lignes.length && largeur(essai, taille) <= 116) lignes[lignes.length - 1] = essai
+      else lignes.push(mot)
+    }
+    if (lignes.length <= 3) return { lignes, taille }
+    if (taille === 16) return { lignes: [...lignes.slice(0, 2), lignes[2] + '…'], taille }
+  }
+}
+
+const image = corps => 'data:image/svg+xml;base64,' + Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">${corps}</svg>`).toString('base64')
+
+// Le fond commun à toutes les touches
+function fond (contour, haut, bas, opaciteHaut, opaciteBas, reflet = 0.7) {
+  return `<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="${haut}" stop-opacity="${opaciteHaut}"/><stop offset="1" stop-color="${bas}" stop-opacity="${opaciteBas}"/></linearGradient></defs>
+<rect width="144" height="144" fill="#07090b"/>
+<rect x="4" y="4" width="136" height="136" rx="21" fill="#0c0e11"/>
+<rect x="4" y="4" width="136" height="136" rx="21" fill="url(#f)"/>
+<rect x="8" y="8" width="128" height="128" rx="18" fill="none" stroke="${contour}" stroke-width="7" stroke-opacity="0.12"/>
+<rect x="4" y="4" width="136" height="136" rx="21" fill="none" stroke="${contour}" stroke-width="2.5" stroke-opacity="0.8"/>
+<rect x="26" y="1" width="92" height="7" rx="3.5" fill="#ffffff" fill-opacity="0.14"/>
+<rect x="26" y="3" width="92" height="2.5" rx="1" fill="#ffffff" fill-opacity="${reflet}"/>`
+}
+
+// Bouton allumé : rempli de sa propre couleur, avec un cadre de la même couleur autour
+const SOMBRE = '#0b0d10'
+const foncer = couleur => '#' + [1, 3, 5].map(i => Math.round(parseInt(couleur.slice(i, i + 2), 16) * 0.78).toString(16).padStart(2, '0')).join('')
+const plein = couleur => `<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="${couleur}"/><stop offset="1" stop-color="${foncer(couleur)}"/></linearGradient></defs>
+<rect width="144" height="144" fill="#07090b"/>
+<rect x="3" y="3" width="138" height="138" rx="22" fill="#0c0e11" stroke="${couleur}" stroke-width="4"/>
+<rect x="10" y="10" width="124" height="124" rx="16" fill="url(#f)"/>
+<rect x="30" y="10" width="84" height="2.5" rx="1" fill="#ffffff" fill-opacity="0.75"/>`
+
+export function touche ({ libelle, icone, couleur, pied = '', allume, arme, horsLigne }) {
+  const teinte = horsLigne ? '#5c646c' : couleur
+  const corps = arme ? fond('#ffbbbb', '#cc3333', '#8f2020', 1, 1)
+    : allume ? plein(teinte)
+      : fond(teinte, teinte, teinte, 0.22, 0.07, horsLigne ? 0.25 : 0.7)
+  const { lignes, taille } = couper(libelle)
+  const serre = lignes.length > 2
+  const trait = (epaisseur, opacite) =>
+    `<g transform="${serre ? 'translate(54 13) scale(1.5)' : 'translate(46 18) scale(2.15)'}" fill="none" stroke="${arme ? '#ffffff' : allume ? SOMBRE : teinte}" stroke-width="${epaisseur}" stroke-opacity="${opacite}" stroke-linecap="round" stroke-linejoin="round">${ICONES[icone]}</g>`
+  const depart = pied ? (serre ? 108 : 101) : 112
+  const interligne = taille - 2
+  return image(corps + (allume && !arme ? trait(1.9, 1) : trait(4, 0.18) + trait(1.6, 1)) +
+    lignes.map((l, i) => texte(l, depart - (lignes.length - 1 - i) * interligne, taille, allume && !arme ? SOMBRE : horsLigne ? '#8b9199' : '#eef2f5')).join('') +
+    (pied ? texte(pied, 129, 16, horsLigne ? '#f0826c' : arme ? '#ffe4e4' : allume ? SOMBRE : '#aab4b9', DEMI) : ''))
+}
+
+// Touche d'information : un nom, une valeur en chiffres fins et une jauge
+export function information ({ nom, valeur, couleur, eteint, pied = '' }) {
+  const pourcent = valeur === null || valeur === undefined ? null : Math.round(valeur * 100)
+  const teinte = pourcent === null ? '#5c646c' : couleur
+  const chiffres = pourcent === null ? '—' : String(pourcent)
+  return image(fond(teinte, teinte, teinte, eteint ? 0.05 : 0.3, 0.05, pourcent === null ? 0.25 : 0.7) +
+    texte(nom.toUpperCase(), 40, 19, '#aab4b9', DEMI) +
+    texte(pourcent === null ? chiffres : chiffres + ' %', 93, 46, eteint ? '#8b9199' : '#ffffff', FIN) +
+    `<rect x="24" y="107" width="96" height="6" rx="3" fill="#ffffff" fill-opacity="0.12"/>` +
+    (pourcent > 0 ? `<rect x="24" y="107" width="${Math.min(96, Math.max(6, pourcent * 0.96))}" height="6" rx="3" fill="${teinte}"/>` : '') +
+    (pied ? texte(pied, 131, 15, '#f0826c', DEMI) : ''))
+}

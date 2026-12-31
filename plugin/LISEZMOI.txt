@@ -1,0 +1,21 @@
+﻿SCCP – plugin Stream Deck pour Star Citizen
+
+Projet non officiel et indépendant, ni approuvé ni soutenu par Roberts Space Industries ou Cloud Imperium Games. Gratuit.
+
+Installation : double-cliquez sur fr.lefarcrieur.sccp.streamDeckPlugin (logiciel Stream Deck 7.1 ou plus récent).
+Ce que fait le plugin : il affiche des informations de votre partie sur vos touches et envoie au jeu les commandes sur lesquelles vous appuyez, rien de plus. Il fonctionne avec ou sans l'application SCCP.
+Limites : il dépend de l'interface de télémétrie de Star Citizen, qui peut changer à chaque mise à jour du jeu. Les commandes au clavier demandent que le jeu soit la fenêtre active.
+À FAIRE PAR VOUS : le paramétrage. Les touches arrivent vides ; choisissez ce que chacune fait ou affiche, et vérifiez-le en jeu.
+Vos données : le plugin lit les fichiers du jeu sans les modifier. Tout reste sur votre PC. Rien n'est envoyé sur Internet.
+
+------------------------------------------------------------
+
+SCCP – Stream Deck plugin for Star Citizen
+
+Unofficial, independent project, neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games. Free of charge.
+
+Installation: double-click fr.lefarcrieur.sccp.streamDeckPlugin (Stream Deck software 7.1 or later).
+What the plugin does: it shows game information on your keys and sends the game the commands you press, nothing more. It works with or without the SCCP application.
+Limits: it relies on Star Citizen's telemetry interface, which may change with any game update. Keyboard commands need the game to be the active window.
+UP TO YOU: the setup. Keys start empty; choose what each one does or shows, and check it in game.
+Your data: the plugin reads game files without modifying them. Everything stays on your PC. Nothing is sent over the Internet.

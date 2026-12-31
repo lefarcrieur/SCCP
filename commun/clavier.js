@@ -1,0 +1,88 @@
+const fs = require('fs')
+const path = require('path')
+const koffi = require('koffi')
+const { trouverReglages } = require('./installation')
+
+const user32 = koffi.load('user32.dll')
+const kernel32 = koffi.load('kernel32.dll')
+
+const MOUSEINPUT = koffi.struct('MOUSEINPUT', { dx: 'int32', dy: 'int32', mouseData: 'uint32', dwFlags: 'uint32', time: 'uint32', dwExtraInfo: 'uintptr_t' })
+const KEYBDINPUT = koffi.struct('KEYBDINPUT', { wVk: 'uint16', wScan: 'uint16', dwFlags: 'uint32', time: 'uint32', dwExtraInfo: 'uintptr_t' })
+const INPUT = koffi.struct('INPUT', { type: 'uint32', u: koffi.union({ mi: MOUSEINPUT, ki: KEYBDINPUT }) })
+
+const SendInput = user32.func('uint32 __stdcall SendInput(uint32 nombre, INPUT *entrees, int taille)')
+const GetForegroundWindow = user32.func('void * __stdcall GetForegroundWindow()')
+const GetWindowThreadProcessId = user32.func('uint32 __stdcall GetWindowThreadProcessId(void *fenetre, _Out_ uint32 *pid)')
+const OpenProcess = kernel32.func('void * __stdcall OpenProcess(uint32 droits, bool heriter, uint32 pid)')
+const QueryFullProcessImageNameW = kernel32.func('bool __stdcall QueryFullProcessImageNameW(void *processus, uint32 options, void *nom, _Inout_ uint32 *taille)')
+const CloseHandle = kernel32.func('bool __stdcall CloseHandle(void *objet)')
+
+// Codes des touches (position physique, noms du jeu). « true » = touche étendue
+const TOUCHES = { escape: 1, minus: 12, equals: 13, backspace: 14, tab: 15, lbracket: 26, rbracket: 27,
+  enter: 28, lctrl: 29, semicolon: 39, apostrophe: 40, lshift: 42, backslash: 43, comma: 51, period: 52,
+  slash: 53, rshift: 54, lalt: 56, space: 57, capslock: 58, f11: 87, f12: 88,
+  np_multiply: 55, np_7: 71, np_8: 72, np_9: 73, np_subtract: 74, np_4: 75, np_5: 76, np_6: 77,
+  np_add: 78, np_1: 79, np_2: 80, np_3: 81, np_0: 82, np_period: 83,
+  rctrl: [29, true], ralt: [56, true], np_enter: [28, true], np_divide: [53, true],
+  home: [71, true], up: [72, true], pgup: [73, true], left: [75, true], right: [77, true],
+  end: [79, true], down: [80, true], pgdn: [81, true], insert: [82, true], delete: [83, true] }
+const rangee = (lettres, debut) => [...lettres].forEach((l, i) => { TOUCHES[l] = debut + i })
+rangee('1234567890', 2)
+rangee('qwertyuiop', 16)
+rangee('asdfghjkl', 30)
+rangee('zxcvbnm', 44)
+for (let i = 1; i <= 10; i++) TOUCHES['f' + i] = 58 + i
+
+// Le fichier des touches n'est relu que s'il a changé
+let memoire = {}
+function lireFichier (fichier) {
+  const date = fs.statSync(fichier).mtimeMs
+  if (memoire.fichier !== fichier || memoire.date !== date) memoire = { fichier, date, xml: fs.readFileSync(fichier, 'utf8') }
+  return memoire.xml
+}
+
+// Touche choisie en jeu, sinon la touche par défaut
+function lireTouche (action, defaut) {
+  try {
+    const fichier = path.join(path.dirname(trouverReglages()), 'actionmaps.xml')
+    const xml = lireFichier(fichier)
+    for (const bloc of xml.split('<action ').slice(1)) {
+      if (!bloc.startsWith('name="' + action + '"')) continue
+      const trouve = bloc.split('</action>')[0].match(/input="kb\d_([^"]*)"/)
+      if (trouve) return trouve[1].trim()
+    }
+  } catch {}
+  return defaut
+}
+
+function jeuAuPremierPlan () {
+  const pid = [0]
+  GetWindowThreadProcessId(GetForegroundWindow(), pid)
+  const processus = OpenProcess(0x1000, false, pid[0])
+  if (!processus) return false
+  const nom = Buffer.alloc(2048)
+  const taille = [1024]
+  const ok = QueryFullProcessImageNameW(processus, 0, nom, taille)
+  CloseHandle(processus)
+  return ok && path.win32.basename(nom.toString('utf16le', 0, taille[0] * 2)).toLowerCase() === 'starcitizen.exe'
+}
+
+function envoyer (nom, relacher) {
+  const [code, etendue] = [].concat(TOUCHES[nom])
+  const drapeaux = 8 | (relacher ? 2 : 0) | (etendue ? 1 : 0)
+  SendInput(1, [{ type: 1, u: { ki: { wVk: 0, wScan: code, dwFlags: drapeaux, time: 0, dwExtraInfo: 0 } } }], koffi.sizeof(INPUT))
+}
+
+async function taper (action, defaut, maintien) {
+  const combinaison = lireTouche(action, defaut)
+  if (!combinaison) return 'Aucune touche clavier'
+  const noms = combinaison.split('+')
+  if (!noms.every(n => Object.hasOwn(TOUCHES, n))) return 'Touche non gérée : ' + combinaison
+  if (!jeuAuPremierPlan()) return 'Star Citizen n\'est pas au premier plan'
+  for (const n of noms) envoyer(n, false)
+    await new Promise(resolve => setTimeout(resolve, maintien || 50))
+  for (const n of [...noms].reverse()) envoyer(n, true)
+  return 'touche ' + combinaison
+}
+
+module.exports = { taper, lireTouche }

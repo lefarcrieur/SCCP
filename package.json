@@ -1,0 +1,58 @@
+{
+  "name": "sccp",
+  "version": "1.0.0",
+  "description": "Star Citizen Control Panel (projet non officiel)",
+  "main": "appli/index.js",
+  "scripts": {
+    "start": "electron .",
+    "installateur": "node plugin/fabriquer.js && electron-builder --win"
+  },
+  "keywords": [],
+  "author": "Lefarcrieur",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
+    "koffi": "^3.6.0"
+  },
+  "build": {
+    "appId": "fr.lefarcrieur.sccp",
+    "productName": "SCCP",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "package.json",
+      "LICENSE",
+      "THIRD-PARTY-NOTICES.md",
+      "appli/**",
+      "commun/**",
+      "!commun/jeu/**",
+      "!commun/config.local.json",
+      "!appli/affichage.local.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "appli/icone.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "SCCP",
+      "license": "installateur/avertissement.txt",
+      "include": "installateur/plugin.nsh"
+    },
+    "extraResources": [
+      {
+        "from": "dist/plugin",
+        "to": "plugin"
+      }
+    ]
+  }
+}
