@@ -7,6 +7,7 @@ Ce que fait le plugin : il affiche des informations de votre partie sur vos touc
 Limites : il dépend de l'interface de télémétrie de Star Citizen, qui peut changer à chaque mise à jour du jeu. Les commandes au clavier demandent que le jeu soit la fenêtre active.
 À FAIRE PAR VOUS : le paramétrage. Les touches arrivent vides ; choisissez ce que chacune fait ou affiche, et vérifiez-le en jeu.
 Vos données : le plugin lit les fichiers du jeu sans les modifier. Tout reste sur votre PC. Rien n'est envoyé sur Internet.
+Aide et questions sur vos données : https://github.com/lefarcrieur/SCCP/issues (messages publics : n’y mettez ni phrase secrète ni informations personnelles).
 
 ------------------------------------------------------------
 
@@ -19,3 +20,4 @@ What the plugin does: it shows game information on your keys and sends the game 
 Limits: it relies on Star Citizen's telemetry interface, which may change with any game update. Keyboard commands need the game to be the active window.
 UP TO YOU: the setup. Keys start empty; choose what each one does or shows, and check it in game.
 Your data: the plugin reads game files without modifying them. Everything stays on your PC. Nothing is sent over the Internet.
+Support and privacy contact: https://github.com/lefarcrieur/SCCP/issues (issues are public: do not post your passphrase or personal information).
