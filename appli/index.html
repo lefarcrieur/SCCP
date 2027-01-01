@@ -401,7 +401,7 @@
     panneaux[nom] = document.createElement('div')
     document.getElementById('pages').append(panneaux[nom])
     boutonsOnglet[nom] = creer('button', '')
-    boutonsOnglet[nom].append(dessin(ICONE_ONGLET[nom] || 'screen'), nom.toUpperCase())
+    boutonsOnglet[nom].append(dessin(ICONE_ONGLET[nom] || 'screen'), (nom === 'Autres' ? 'Other' : nom).toUpperCase())
     boutonsOnglet[nom].onclick = () => choisir(nom)
     document.getElementById('onglets').append(boutonsOnglet[nom])
   }

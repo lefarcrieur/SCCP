@@ -17,6 +17,18 @@ Panneau de commandes gratuit pour Star Citizen : une application pour écran tac
 - tient un journal de bord sur votre PC (application) ;
 - reprend les noms de commandes de la traduction installée dans le jeu, et vos raccourcis clavier.
 
+### Aperçu
+
+Images avec des données simulées. Voir aussi le **mode d'emploi** ([en ligne](docs/MODE-EMPLOI.md) ou [PDF](docs/MODE-EMPLOI.pdf)).
+
+![Page On foot](docs/images/sccp-a-pied.png)
+
+![Page Flight](docs/images/sccp-vol.png)
+
+![Réglages](docs/images/sccp-reglages.png)
+
+![Profil Stream Deck](docs/images/stream-deck.png)
+
 ### Limites
 - dépend de l'interface de télémétrie de Star Citizen, qui peut changer à chaque mise à jour du jeu ;
 - les commandes au clavier demandent que le jeu soit la fenêtre active ;
@@ -56,6 +68,18 @@ Free control panel for Star Citizen: an application for a touch screen (Corsair 
 - on the Stream Deck, also shows location, environment, flight instruments, quantum travel and alerts, with short animations;
 - keeps a logbook on your PC (application);
 - uses the command names from the translation installed in the game, and your key bindings.
+
+### Preview
+
+Images use simulated data. See also the **user guide** ([online](docs/MODE-EMPLOI.md#english) or [PDF](docs/MODE-EMPLOI.pdf)).
+
+![On foot page](docs/images/sccp-a-pied.png)
+
+![Flight page](docs/images/sccp-vol.png)
+
+![Settings](docs/images/sccp-reglages.png)
+
+![Stream Deck profile](docs/images/stream-deck.png)
 
 ### Limits
 - relies on Star Citizen's telemetry interface, which may change with any game update;
