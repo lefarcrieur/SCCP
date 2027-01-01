@@ -48,6 +48,8 @@ Ces fonctions ne sont pas encore disponibles et aucune date n'est prévue.
 
 Voir le [guide d'installation](docs/GUIDE-INSTALLATION.md).
 
+Des **packs d'icônes** Stream Deck (français et anglais) sont aussi proposés sur la page de téléchargement, en option.
+
 ### Vos données
 SCCP lit les fichiers du jeu sans les modifier. La télémétrie, les réglages et le journal de bord restent sur votre PC. Aucune donnée n'est envoyée sur Internet. Au démarrage, SCCP demande seulement à GitHub le numéro de la dernière version (GitHub voit alors votre adresse IP) ; vous pouvez désactiver cette vérification dans Réglages → À propos.
 
@@ -100,6 +102,8 @@ These features are not available yet and no date is planned.
 **[⬇ Download SCCP](https://github.com/lefarcrieur/SCCP/releases/latest)**
 
 See the [installation guide](docs/GUIDE-INSTALLATION.md#english).
+
+Optional Stream Deck **icon packs** (English and French) are also available on the download page.
 
 ### Your data
 SCCP reads game files without modifying them. Telemetry, settings and logbook stay on your PC. No data is sent over the Internet. At startup, SCCP only asks GitHub for the latest version number (GitHub then sees your IP address); you can turn this check off in Settings → About.

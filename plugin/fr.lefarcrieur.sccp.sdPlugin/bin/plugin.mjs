@@ -56,7 +56,7 @@ function raccourciDe (b) {
 }
 
 // Seuils d'alerte : ceux réglés dans SCCP s'il les a enregistrés, sinon ceux d'origine
-const SEUILS = { active: true, sante: [50, 25, 10], oxygene: [50, 25, 10], carburant: [null, 25, 10], coque: [null, 70, 30] }
+const SEUILS = { active: true, sante: [50, 25, 10], oxygene: [50, 25, 10], faim: [50, 25, 10], soif: [50, 25, 10], carburant: [null, 25, 10], coque: [null, 70, 30] }
 const ALERTES = [null, '#f2d94e', '#f28c38', '#f0524a']
 const INFOS = {
   boucliers: { couleur: '#5bbbe6', seuils: 'coque', lire: d => { const f = (d.vaisseau?.boucliers || []).filter(n => n !== null); return f.length ? Math.min(...f) : null } },
@@ -64,10 +64,24 @@ const INFOS = {
   hydrogene: { couleur: '#5bbbe6', seuils: 'carburant', lire: d => d.vaisseau?.hydrogene },
   quantum: { couleur: '#ab97ee', seuils: 'carburant', lire: d => d.vaisseau?.quantum },
   sante: { couleur: '#62cf9c', seuils: 'sante', lire: d => d.perso?.sante },
-  oxygene: { couleur: '#5bbbe6', seuils: 'oxygene', lire: d => d.perso?.oxygene }
+  oxygene: { couleur: '#5bbbe6', seuils: 'oxygene', lire: d => d.perso?.oxygene },
+  faim: { couleur: '#46d3c2', seuils: 'faim', lire: d => d.perso?.faim },
+  soif: { couleur: '#ab97ee', seuils: 'soif', lire: d => d.perso?.soif },
+  boost: { couleur: '#e8b45c', lire: d => d.vaisseau?.boost },
+  bouclierAvant: { couleur: '#5bbbe6', seuils: 'coque', lire: d => face(d, 0) },
+  bouclierArriere: { couleur: '#5bbbe6', seuils: 'coque', lire: d => face(d, 1) },
+  bouclierGauche: { couleur: '#5bbbe6', seuils: 'coque', lire: d => face(d, 2) },
+  bouclierDroit: { couleur: '#5bbbe6', seuils: 'coque', lire: d => face(d, 3) },
+  preparation: { couleur: '#8390ff', lire: d => d.vaisseau?.saut?.charge },
+  calibrage: { couleur: '#8390ff', lire: d => d.vaisseau?.saut?.calibrage }
+}
+// Faces dans l'ordre du jeu : avant, arrière, gauche, droite. Une seule bulle vaut pour les quatre.
+function face (d, rang) {
+  const f = d.vaisseau?.boucliers || []
+  return f.length === 1 ? f[0] : f[rang] ?? null
 }
 function niveau (cle, valeur, reglages) {
-  if (reglages.active === false || valeur === null || valeur === undefined) return 0
+  if (!cle || reglages.active === false || valeur === null || valeur === undefined) return 0
   const r = reglages[cle]
   if (r?.actif === false) return 0
   const seuils = r?.seuils || SEUILS[cle]
@@ -85,6 +99,11 @@ const millier = v => v.toLocaleString('en-US').replace(/,/g, ' ')
 const chiffre = (v, unite, couleur, ecrire = millier) => ({ valeur: vide(v) ? null : ecrire(v), unite, couleur })
 const duree = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0')
 const dernierLieu = d => d.lieu?.noms[d.lieu.noms.length - 1]
+const distance = m => m >= 1e9 ? [(m / 1e9).toFixed(1), 'Gm'] : m >= 1e6 ? [(m / 1e6).toFixed(1), 'Mm'] : [String(Math.round(m / 1000)), 'km']
+const IVRESSE = [['ivresse0', VERT], ['ivresse1', ORANGE], ['ivresse2', ORANGE], ['ivresse3', ROUGE]]
+const suivi = d => d.contrat?.suivi ? d.contrat : null
+// Un objectif du jeu est souvent long : on garde ce qui reste lisible sur une touche
+const court = (t, n) => t && t.length > n ? t.slice(0, n - 1).trim() + '…' : t
 // repere : ce qui, en changeant, déclenche un éclat
 const RELEVES = {
   lieu: { couleur: GRIS, repere: d => d.lieu && d.lieu.noms.join('/'), lire: (d, tr) => ({
@@ -113,6 +132,37 @@ const RELEVES = {
     return { valeur: !vide(q.secondes) && q.secondes > 0 ? duree(q.secondes) : q.etat ? tr('saut' + q.etat) : null,
       sous: q.destination ? '› ' + q.destination : '' }
   } },
+  tempCorps: { couleur: GRIS, lire: d => chiffre(d.perso?.temperature, '°C', GRIS, String) },
+  coeur: { couleur: GRIS, lire: d => chiffre(d.perso?.coeur, 'bpm', GRIS, String) },
+  ivresse: { couleur: GRIS, repere: d => d.perso && d.perso.ivresse, lire: (d, tr) => {
+    const i = IVRESSE[d.perso?.ivresse]
+    return { valeur: i ? tr(i[0]) : null, couleur: i ? i[1] : GRIS }
+  } },
+  portefeuille: { couleur: GRIS, repere: d => d.uec, lire: d => chiffre(d.uec, 'aUEC', GRIS) },
+  crimestat: { couleur: GRIS, repere: d => d.crimestat, lire: (d, tr) => vide(d.crimestat) ? { valeur: null }
+    : { valeur: String(d.crimestat), sous: tr('sur5'), couleur: d.crimestat ? ROUGE : VERT } },
+  nomVaisseau: { couleur: GRIS, repere: d => d.vaisseau && d.vaisseau.nom, lire: d => ({ valeur: court(d.vaisseau?.nom, 24) }) },
+  forceG: { couleur: TURQUOISE, lire: d => chiffre(d.vaisseau?.g, 'g', TURQUOISE, v => v.toFixed(1)) },
+  leurres: { couleur: TURQUOISE, lire: d => chiffre(d.leurres?.decoy, '', TURQUOISE) },
+  brouillage: { couleur: TURQUOISE, lire: d => chiffre(d.leurres?.noise, '', TURQUOISE) },
+  destination: { couleur: INDIGO, repere: d => d.vaisseau?.saut && d.vaisseau.saut.destination, lire: d => ({
+    valeur: court(d.vaisseau?.saut?.destination, 24) }) },
+  distance: { couleur: INDIGO, lire: d => {
+    const m = d.vaisseau?.saut?.metres
+    if (vide(m)) return { valeur: null }
+    const [valeur, unite] = distance(m)
+    return { valeur, unite }
+  } },
+  objectif: { couleur: GRIS, repere: d => suivi(d) && suivi(d).objectif, lire: d => ({
+    valeur: court(suivi(d)?.objectif || suivi(d)?.titre, 28) || null }) },
+  tempsContrat: { couleur: GRIS, lire: d => {
+    const fin = suivi(d)?.fin
+    if (!fin) return { valeur: null }
+    const s = Math.max(0, Math.round((fin - Date.now()) / 1000))
+    return { valeur: s >= 3600 ? Math.floor(s / 3600) + ' h ' + String(Math.floor(s / 60) % 60).padStart(2, '0') : duree(s), couleur: s < 300 ? ORANGE : GRIS }
+  } },
+  objectifs: { couleur: GRIS, repere: d => suivi(d) && suivi(d).faits, lire: d => ({
+    valeur: suivi(d)?.total ? suivi(d).faits + ' / ' + suivi(d).total : null }) },
   alertes: { couleur: ORANGE, repere: d => d.vaisseau && JSON.stringify(d.vaisseau.alertes), lire: d => {
     if (!d.vaisseau) return { valeur: null }
     const actives = Object.entries(d.vaisseau.alertes || {}).filter(([, e]) => /^(MAJOR|MINOR)/.test(e || ''))
@@ -175,7 +225,7 @@ function imageInformation (t) {
   const cle = INFOS[t.reglage.info] ? t.reglage.info : 'boucliers'
   const info = INFOS[cle]
   const valeur = donnees ? info.lire(donnees) ?? null : null
-  const calme = { boucliers: 'boucliers', hydrogene: 'moteurs', quantum: 'energie' }[cle]
+  const calme = cle.startsWith('bouclier') ? 'boucliers' : { hydrogene: 'moteurs', quantum: 'energie' }[cle]
   const n = donnees?.vaisseau?.calme?.[calme] ? 0 : niveau(info.seuils, valeur, preferences.lire('alertes.json'))
   return information({
     nom: texte(cle, langue), valeur, couleur: ALERTES[n] || info.couleur,

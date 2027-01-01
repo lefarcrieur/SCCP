@@ -113,10 +113,12 @@ Le plugin fonctionne même quand SCCP est fermé.
 2. Dans le panneau sous les touches, choisissez la commande ou l’information.
 
 - **Commande** : la touche se remplit quand la fonction est active. Une onde la traverse à l’appui ou quand son état change en jeu. Pour les commandes sensibles, maintenez jusqu’au rouge, puis relâchez.
-- **Information** : jauges (boucliers, coque, carburants, santé, oxygène), lieu, environnement, vol, saut quantique et alertes. Un bref éclat signale un changement de lieu, de saut ou d’alerte. Les seuils d’alerte sont ceux réglés dans SCCP.
+- **Information** : jauges (boucliers et chaque face, coque, carburants, santé, oxygène, faim, soif, boost), personnage (température corporelle, cœur, ivresse, portefeuille, CrimeStat), lieu, environnement, vol (dont force G, leurres et brouillage), vaisseau, saut quantique (préparation, calibrage, destination, distance), contrat suivi et alertes. Un bref éclat signale un changement de lieu, de saut ou d’alerte. Les seuils d’alerte sont ceux réglés dans SCCP.
 - La langue des touches Information se choisit dans leur panneau.
 - Le plugin n’a pas de boutons − et + : il propose des touches séparées pour diminuer, augmenter, minimum et maximum.
 - Le changement de page automatique n’est pas encore disponible.
+
+**Pack d’icônes** (facultatif) : sur la page de téléchargement, prenez `SCCP-FR.streamDeckIconPack` ou `SCCP-EN.streamDeckIconPack` et double-cliquez dessus. Il contient des images pour vos touches **Dossier**, **Page** ou raccourci (pages, réglages, vue, commandes, informations). Ne les posez pas sur les touches **Commande** et **Information** de SCCP : l’image choisie masquerait leur affichage en direct.
 
 ### 7. En cas de problème
 
@@ -241,10 +243,12 @@ The plugin works even when SCCP is closed.
 2. In the panel below the keys, choose the command or the information.
 
 - **Command**: the key fills up when the function is active. A wave crosses it when pressed or when its state changes in game. For sensitive commands, hold until red, then release.
-- **Information**: gauges (shields, hull, fuels, health, oxygen), location, environment, flight, quantum travel and alerts. A short flash signals a change of location, jump or alert. Alert thresholds are those set in SCCP.
+- **Information**: gauges (shields and each face, hull, fuels, health, oxygen, hunger, thirst, boost), character (body temperature, heart rate, intoxication, wallet, CrimeStat), location, environment, flight (including G-force, decoys and noise), ship, quantum travel (spool, calibration, destination, distance), tracked contract and alerts. A short flash signals a change of location, jump or alert. Alert thresholds are those set in SCCP.
 - The language of Information keys is chosen in their panel.
 - The plugin has no − and + buttons: it offers separate keys for decrease, increase, minimum and maximum.
 - Automatic page switching is not available yet.
+
+**Icon pack** (optional): from the download page, get `SCCP-EN.streamDeckIconPack` or `SCCP-FR.streamDeckIconPack` and double-click it. It provides images for your **Folder**, **Page** or shortcut keys (pages, settings, view, commands, information). Do not put them on SCCP **Command** and **Information** keys: a chosen image would hide their live display.
 
 ### 7. Troubleshooting
 
