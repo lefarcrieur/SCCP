@@ -15,6 +15,7 @@ Panneau de commandes gratuit pour Star Citizen : une application pour écran tac
 - donne une couleur à chaque famille de commandes et les classe par familles et sous-catégories dans les réglages ;
 - sur le Stream Deck, affiche aussi le lieu, l'environnement, les instruments de vol, le saut quantique et les alertes, avec de brèves animations ;
 - tient un journal de bord sur votre PC (application) ;
+- signale quand une nouvelle version est disponible (application) ;
 - reprend les noms de commandes de la traduction installée dans le jeu, et vos raccourcis clavier.
 
 ### Aperçu
@@ -48,7 +49,7 @@ Ces fonctions ne sont pas encore disponibles et aucune date n'est prévue.
 Voir le [guide d'installation](docs/GUIDE-INSTALLATION.md).
 
 ### Vos données
-SCCP lit les fichiers du jeu sans les modifier. La télémétrie, les réglages et le journal de bord restent sur votre PC. Rien n'est envoyé sur Internet.
+SCCP lit les fichiers du jeu sans les modifier. La télémétrie, les réglages et le journal de bord restent sur votre PC. Aucune donnée n'est envoyée sur Internet. Au démarrage, SCCP demande seulement à GitHub le numéro de la dernière version (GitHub voit alors votre adresse IP) ; vous pouvez désactiver cette vérification dans Réglages → À propos.
 
 ### Aide et questions sur les données
 Ouvrez un message dans l'onglet **Issues** de ce dépôt GitHub.
@@ -67,6 +68,7 @@ Free control panel for Star Citizen: an application for a touch screen (Corsair 
 - gives each command family its own colour and sorts commands by family and subcategory in the settings;
 - on the Stream Deck, also shows location, environment, flight instruments, quantum travel and alerts, with short animations;
 - keeps a logbook on your PC (application);
+- tells you when a new version is available (application);
 - uses the command names from the translation installed in the game, and your key bindings.
 
 ### Preview
@@ -100,7 +102,7 @@ These features are not available yet and no date is planned.
 See the [installation guide](docs/GUIDE-INSTALLATION.md#english).
 
 ### Your data
-SCCP reads game files without modifying them. Telemetry, settings and logbook stay on your PC. Nothing is sent over the Internet.
+SCCP reads game files without modifying them. Telemetry, settings and logbook stay on your PC. No data is sent over the Internet. At startup, SCCP only asks GitHub for the latest version number (GitHub then sees your IP address); you can turn this check off in Settings → About.
 
 ### Support and privacy contact
 Open an issue in the **Issues** tab of this GitHub repository.

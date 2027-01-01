@@ -93,6 +93,7 @@ app.whenReady().then(() => {
   })
 
   require('./catalogue').brancher(ipcMain)
+  require('./maj')(() => win)
   // Ouvre le fichier du plugin : le logiciel Stream Deck se charge de l'installation
   ipcMain.handle('installer-plugin', async () => {
     const dossier = app.isPackaged ? process.resourcesPath : path.join(__dirname, '..', 'dist')

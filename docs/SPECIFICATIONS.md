@@ -54,7 +54,7 @@ Dépendances : `@grpc/grpc-js`, `@grpc/proto-loader`, `koffi` (appels Windows) ;
 | `alertes.json` | seuils |
 | `journal.json` | journal de bord |
 
-La disposition, la langue et les couleurs sont gardées dans les données locales de l'application. Aucune donnée n'est envoyée sur Internet.
+La disposition, la langue et les couleurs sont gardées dans les données locales de l'application. Aucune donnée n'est envoyée sur Internet. L'application demande seulement à GitHub, au démarrage, le numéro de la dernière version publiée (désactivable) ; une pastille et la page À propos signalent une version plus récente, sans installation automatique.
 
 ## 8. Fabrication
 - `npm install`, puis `npm start` pour lancer l'application.

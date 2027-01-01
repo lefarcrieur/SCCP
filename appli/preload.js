@@ -16,6 +16,8 @@ contextBridge.exposeInMainWorld('sccp', {
   etatPlugin: () => ipcRenderer.invoke('etat-plugin'),
   installerPlugin: () => ipcRenderer.invoke('installer-plugin'),
   surDonnees: fonction => ipcRenderer.on('donnees', (_, donnees) => fonction(donnees)),
+  verifierMaj: () => ipcRenderer.invoke('maj-verifier'),
+  telechargerMaj: () => ipcRenderer.invoke('maj-telecharger'),
   boutons: () => ipcRenderer.invoke('boutons'),
   action: nom => ipcRenderer.invoke('action', nom)
 })

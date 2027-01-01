@@ -416,6 +416,25 @@
     ecrire(330, 640, tr('Projet non officiel et indépendant, ni approuvé ni soutenu par RSI ou Cloud Imperium Games.'), 18, '#8b9199')
   }
 
+  // --- Mises à jour ---
+  let majActive = true
+  try { majActive = localStorage.getItem('maj') !== 'non' } catch {}
+  let maj = null
+  function pastille () {
+    const bouton = document.getElementById('ouvrir-reglages')
+    bouton.querySelector('.pastille')?.remove()
+    if (!majActive || !maj?.nouvelle) return
+    const point = creer('i', '', 'pastille')
+    point.style.cssText = 'position:absolute;right:14px;top:8px;width:18px;height:18px;border-radius:9px;background:#e8b45c;box-shadow:0 0 12px #e8b45c'
+    bouton.append(point)
+  }
+  async function verifierMaj () {
+    maj = null
+    if (majActive) maj = await sccp.verifierMaj()
+    pastille()
+    if (!ecran.hidden && page === 'À propos') dessiner()
+  }
+
   // --- Page À propos ---
   function pageAPropos () {
     ecrire(330, 24, tr('À propos'), 32)
@@ -424,7 +443,22 @@
     ecrire(330, 280, tr('TES DONNÉES'), 18, '#8b9199')
     ecrire(330, 318, tr('SCCP lit les fichiers du jeu sans les modifier.'), 22)
     ecrire(330, 356, tr('La télémétrie reste sur ton PC.'), 22)
-    ecrire(330, 394, tr('SCCP n’envoie rien sur Internet.'), 22)
+    ecrire(330, 394, tr('SCCP n’envoie aucune donnée : il demande seulement à GitHub le numéro de la dernière version.'), 22)
+
+    ecrire(330, 476, tr('MISES À JOUR'), 18, '#8b9199')
+    const etat = !majActive ? tr('Vérification désactivée.') : !maj ? tr('Vérification en cours…')
+      : maj.erreur ? tr('Vérification impossible pour le moment.')
+        : maj.nouvelle ? tr('Version {v} disponible (installée : {i})', { v: maj.publiee, i: maj.installee })
+          : tr('SCCP est à jour ({i}).', { i: maj.installee })
+    const disponible = majActive && maj?.nouvelle
+    ecrire(330, 518, etat, 28, disponible ? '#e8b45c' : '#dfe5e8')
+    if (disponible) touche(330, 580, 330, 82, tr('TÉLÉCHARGER'), () => sccp.telechargerMaj(), '', 24).style.borderColor = '#e8b45c'
+    touche(disponible ? 690 : 330, 580, 520, 82, (majActive ? '✓ ' : '') + tr('Vérifier au démarrage'), () => {
+      majActive = !majActive
+      try { localStorage.setItem('maj', majActive ? 'oui' : 'non') } catch {}
+      verifierMaj()
+      dessiner()
+    })
   }
 
   function dessiner () {
@@ -450,4 +484,8 @@
     ecran.hidden = false
     dessiner()
   }
+
+  // Le changement de langue réécrit le bouton RÉGLAGES : on repose la pastille ensuite
+  auLangue(pastille)
+  verifierMaj()
 })()

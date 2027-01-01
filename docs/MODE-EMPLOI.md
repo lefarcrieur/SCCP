@@ -101,7 +101,7 @@ S’y ajoutent les alertes majeures du vaisseau et les contrats à moins de 5 mi
 
 **Stream Deck** – installer ou mettre à jour le plugin.
 
-**À propos** – le projet et vos données.
+**À propos** – le projet, vos données et les mises à jour. Au démarrage, SCCP demande à GitHub le numéro de la dernière version, sans rien envoyer d’autre (GitHub voit votre adresse IP). S’il en existe une plus récente, une pastille orange apparaît sur **RÉGLAGES** et un bouton **TÉLÉCHARGER** ouvre la page de téléchargement ; l’installation reste manuelle. Décochez **Vérifier au démarrage** pour désactiver cette vérification.
 
 ### 6. Le Stream Deck
 
@@ -229,7 +229,7 @@ Major ship warnings and contracts with less than 5 minutes left are also alerted
 
 **Stream Deck** – install or update the plugin.
 
-**About** – the project and your data.
+**About** – the project, your data and updates. At startup, SCCP asks GitHub for the latest version number and sends nothing else (GitHub sees your IP address). If a newer one exists, an orange dot appears on **SETTINGS** and a **DOWNLOAD** button opens the download page; installing remains manual. Untick **Check at startup** to turn this check off.
 
 ### 6. Stream Deck
 

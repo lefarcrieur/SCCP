@@ -1,5 +1,6 @@
 // Range les données du jeu sous une forme simple pour l'écran. Une valeur absente vaut null.
-const nombre = (v, chiffres = 0) => typeof v === 'number' && Number.isFinite(v) ? Number(v.toFixed(chiffres)) : null
+// Sans mesure, le jeu envoie un nombre gigantesque (3,4 × 10^38) : on le traite comme une absence de valeur
+const nombre = (v, chiffres = 0) => typeof v === 'number' && Math.abs(v) < 1e12 ? Number(v.toFixed(chiffres)) : null
 const part = jauge => jauge && jauge.max > 0 ? nombre(Math.min(1, Math.max(0, jauge.current / jauge.max)), 2) : null
 // « ACTOR_..._STATE_IDLE » devient « IDLE »
 const fin = (valeur, prefixe) => valeur ? valeur.replace(prefixe, '') : null
