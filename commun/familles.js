@@ -27,6 +27,8 @@
     if (b.page === 'Emotes' || /^emote_/i.test(a)) return null
     if (/notification_accept/.test(a)) return VERT
     if (/notification_decline/.test(a)) return ROUGE
+    // Irréversible : l'autodestruction est signalée en rouge
+    if (a === 'v_self_destruct') return ROUGE
     const f = famille(b)
     if (f !== 'energie') return COULEURS[f]
     return /weapons/.test(a) ? ROUGE : /shields/.test(a) ? BLEU : JAUNE
