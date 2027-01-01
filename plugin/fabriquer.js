@@ -16,6 +16,8 @@ const EXCLUS = /^(logs|listes\.js(\.tmp)?|package-lock\.json|(lampe|casque|phare
 
 fs.rmSync(sortie, { recursive: true, force: true })
 fs.cpSync(source, copie, { recursive: true, filter: f => !EXCLUS.test(path.basename(f)) })
+// Les licences accompagnent aussi le plugin distribué seul
+for (const nom of ['LICENSE', 'THIRD-PARTY-NOTICES.md']) fs.copyFileSync(path.join(__dirname, '..', nom), path.join(copie, nom))
 execSync(`streamdeck pack "${copie}" -o "${sortie}" -f --no-file-list`, { stdio: 'inherit' })
 fs.rmSync(path.join(sortie, 'preparation'), { recursive: true, force: true })
 fs.copyFileSync(path.join(__dirname, 'LISEZMOI.txt'), path.join(sortie, 'LISEZMOI.txt'))
