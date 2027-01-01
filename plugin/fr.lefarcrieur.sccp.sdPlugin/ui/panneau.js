@@ -29,7 +29,9 @@ const simple = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCa
 
 function groupes (t) {
   if (type !== 'commande') {
-    return [['vaisseau', ['boucliers', 'coque', 'hydrogene', 'quantum']], ['personnage', ['sante', 'oxygene']]]
+    return [['vaisseau', ['boucliers', 'coque', 'hydrogene', 'quantum']], ['personnage', ['sante', 'oxygene']],
+      ['lieu', ['lieu', 'juridiction', 'armistice']], ['environnement', ['air', 'temperature', 'pression', 'gravite', 'radiation']],
+      ['Flight', ['vitesse', 'altitude', 'hauteur', 'montee', 'cap']], ['sautAlertes', ['saut', 'alertes']]]
       .map(([g, cles]) => ({ nom: t[g], choix: cles.map(c => ({ id: c, nom: t[c] })) }))
   }
   return ['On foot', 'Flight', 'Scan', 'Mining', 'Salvage', 'Autres', 'Emotes'].map(c => ({

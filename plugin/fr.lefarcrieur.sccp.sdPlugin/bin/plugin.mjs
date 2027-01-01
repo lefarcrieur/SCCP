@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { writeFileSync, renameSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { streamDeck, SingletonAction } from '@elgato/streamdeck'
-import { touche, information } from './touche.mjs'
+import { touche, information, releve, onde } from './touche.mjs'
 import { ONGLETS, STYLES, NOMS, BLEU, VIOLET } from './apparence.mjs'
 import { LANGUES, texte, tous } from './textes.mjs'
 
@@ -12,6 +12,7 @@ const telemetrie = require('../commun/telemetrie.js')
 const clavier = require('../commun/clavier.js')
 const preferences = require('../commun/preferences.js')
 const { nomsJeu, langueJeu } = require('../commun/noms-jeu.js')
+const familles = require('../commun/familles.js')
 
 // La liste complète des commandes, construite comme dans l'application
 const raccourcis = require('../commun/raccourcis.json')
@@ -35,7 +36,10 @@ const nomOrigine = b => NOMS[b.action] || (/^emote_/i.test(b.action)
 const nomDe = b => noms[b.action] || nomOrigine(b)
 function styleDe (b) {
   const cle = (b.action + ' ' + nomOrigine(b)).toLowerCase()
-  return estEmote(b) ? [null, 'screen', VIOLET] : STYLES.find(s => s[0].test(cle)) || [null, 'screen', BLEU]
+  if (estEmote(b)) return [null, 'screen', VIOLET]
+  // L'icône vient du nom, la couleur de la famille, comme dans SCCP
+  const style = STYLES.find(s => s[0].test(cle)) || [null, 'screen', BLEU]
+  return [style[0], style[1], familles.couleur(b)]
 }
 function categorieDe (b) {
   if (estEmote(b)) return 'Emotes'
@@ -74,6 +78,80 @@ function niveau (cle, valeur, reglages) {
   return 0
 }
 
+// Relevés : ce que montre le panneau de droite de SCCP, une information par touche
+const GRIS = '#c9d2da', TURQUOISE = '#46d3c2', INDIGO = '#8390ff', VERT = '#63d471', ORANGE = '#f28c38', ROUGE = '#f0524a'
+const vide = v => v === null || v === undefined
+const millier = v => v.toLocaleString('en-US').replace(/,/g, ' ')
+const chiffre = (v, unite, couleur, ecrire = millier) => ({ valeur: vide(v) ? null : ecrire(v), unite, couleur })
+const duree = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0')
+const dernierLieu = d => d.lieu?.noms[d.lieu.noms.length - 1]
+// repere : ce qui, en changeant, déclenche un éclat
+const RELEVES = {
+  lieu: { couleur: GRIS, repere: d => d.lieu && d.lieu.noms.join('/'), lire: (d, tr) => ({
+    valeur: d.lieu ? dernierLieu(d) || tr('inconnu') : null, sous: d.lieu?.noms[d.lieu.noms.length - 2] }) },
+  juridiction: { couleur: GRIS, repere: d => d.lieu && (d.lieu.juridiction || ''), lire: (d, tr) => ({
+    valeur: d.lieu ? d.lieu.juridiction || tr('aucune') : null }) },
+  armistice: { couleur: GRIS, repere: d => d.lieu && d.lieu.armistice, lire: (d, tr) => ({
+    valeur: d.lieu ? tr(d.lieu.armistice ? 'oui' : 'non') : null, couleur: d.lieu?.armistice ? VERT : GRIS }) },
+  air: { couleur: GRIS, repere: d => d.environnement && d.environnement.respirable, lire: (d, tr) => {
+    const e = d.environnement
+    return { valeur: e ? tr(e.respirable ? 'respirable' : 'nonRespirable') : null, couleur: !e ? GRIS : e.respirable ? VERT : ROUGE,
+      sous: vide(e?.temperature) ? '' : e.temperature + ' °C' }
+  } },
+  temperature: { couleur: GRIS, lire: d => chiffre(d.environnement?.temperature, '°C', GRIS, String) },
+  pression: { couleur: GRIS, lire: d => chiffre(d.perso?.pression, 'atm', GRIS, v => v.toFixed(2)) },
+  gravite: { couleur: GRIS, lire: d => chiffre(d.perso?.gravite, 'g', GRIS, v => v.toFixed(2)) },
+  radiation: { couleur: GRIS, lire: (d, tr) => chiffre(d.environnement?.radiation, '', GRIS, v => v === 0 ? tr('aucune') : String(v)) },
+  vitesse: { couleur: TURQUOISE, lire: d => chiffre(d.vaisseau?.vitesse, 'm/s', TURQUOISE) },
+  altitude: { couleur: TURQUOISE, lire: d => chiffre(d.vaisseau?.altitude, 'm', TURQUOISE) },
+  hauteur: { couleur: TURQUOISE, lire: d => chiffre(d.vaisseau?.radar, 'm', TURQUOISE) },
+  montee: { couleur: TURQUOISE, lire: d => chiffre(d.vaisseau?.montee, 'm/s', TURQUOISE) },
+  cap: { couleur: TURQUOISE, lire: d => chiffre(d.vaisseau?.cap, '°', TURQUOISE, String) },
+  saut: { couleur: INDIGO, repere: d => d.vaisseau?.saut && d.vaisseau.saut.etat + '/' + d.vaisseau.saut.destination, lire: (d, tr) => {
+    const q = d.vaisseau?.saut
+    if (!q) return { valeur: null }
+    return { valeur: !vide(q.secondes) && q.secondes > 0 ? duree(q.secondes) : q.etat ? tr('saut' + q.etat) : null,
+      sous: q.destination ? '› ' + q.destination : '' }
+  } },
+  alertes: { couleur: ORANGE, repere: d => d.vaisseau && JSON.stringify(d.vaisseau.alertes), lire: d => {
+    if (!d.vaisseau) return { valeur: null }
+    const actives = Object.entries(d.vaisseau.alertes || {}).filter(([, e]) => /^(MAJOR|MINOR)/.test(e || ''))
+      .sort((a, b) => a[1].localeCompare(b[1]))   // les graves d'abord
+    if (!actives.length) return { valeur: 'OK', couleur: VERT }
+    const noms = actives.map(([n]) => n.toUpperCase())
+    return { valeur: noms[0], sous: noms.slice(1, 4).join(' '), couleur: actives[0][1].startsWith('MAJOR') ? ROUGE : ORANGE,
+      clignote: actives[0][1].endsWith('FLASHING') }
+  } }
+}
+
+// Animation brève : 5 images en moins d'une demi-seconde, une seule à la fois par touche
+const IMAGES = 5
+function animer (t) {
+  if (t.animation || Date.now() - (t.animee || 0) < 1500) return
+  t.animee = Date.now()
+  t.pas = 0
+  t.animation = setInterval(() => {
+    t.pas++
+    if (t.pas >= IMAGES) { clearInterval(t.animation); t.animation = null }
+    dessiner(t)
+  }, 80)
+}
+
+function imageReleve (t, cle) {
+  const releveur = RELEVES[cle]
+  const tr = c => texte(c, langue)
+  const lu = donnees ? releveur.lire(donnees, tr) : { valeur: null }
+  const repere = connecte && donnees ? releveur.repere?.(donnees) : undefined
+  // Premier affichage ou changement de réglage : pas d'éclat
+  if (t.cle === cle && !vide(repere) && !vide(t.repere) && repere !== t.repere) animer(t)
+  t.cle = cle
+  t.repere = repere
+  return releve({
+    couleur: releveur.couleur, ...lu, nom: tr(cle), eclat: t.animation ? 1 - t.pas / IMAGES : 0,
+    eteint: lu.clignote && clignote, pied: connecte ? '' : tr('horsLigne')
+  })
+}
+
 function imageCommande (t) {
   const b = COMMANDES.get(t.reglage.commande)
   const horsLigne = !connecte
@@ -82,10 +160,18 @@ function imageCommande (t) {
   const pied = horsLigne ? texte('horsLigne', langueCommandes)
     : auClavier(b) ? raccourciDe(b)
       : b.confirmer ? texte('maintenir', langueCommandes) : ''
-  return touche({ libelle: nomDe(b), icone, couleur, pied, arme: t.arme, allume: connecte && allumes.includes(b.action), horsLigne })
+  const allume = connecte && allumes.includes(b.action)
+  // L'état a changé en jeu (y compris au clavier ou au joystick) : une onde
+  if (connecte && t.allumee !== undefined && t.commande === b.action && t.allumee !== allume) animer(t)
+  t.allumee = connecte ? allume : undefined
+  t.commande = b.action
+  const dessin = touche({ libelle: nomDe(b), icone, couleur, pied, arme: t.arme, allume, horsLigne })
+  return t.animation ? onde(dessin, t.pas) : dessin
 }
 
 function imageInformation (t) {
+  if (RELEVES[t.reglage.info]) return imageReleve(t, t.reglage.info)
+  t.cle = null
   const cle = INFOS[t.reglage.info] ? t.reglage.info : 'boucliers'
   const info = INFOS[cle]
   const valeur = donnees ? info.lire(donnees) ?? null : null
@@ -143,6 +229,7 @@ class Touche extends SingletonAction {
 
   onWillDisappear (ev) {
     clearTimeout(touches.get(ev.action.id)?.minuterie)
+    clearInterval(touches.get(ev.action.id)?.animation)
     touches.delete(ev.action.id)
   }
 
@@ -176,11 +263,17 @@ class Touche extends SingletonAction {
   async envoyer (action, b) {
     api = await telemetrie.listerActions()
     const resultat = auClavier(b)
-      ? await clavier.taper(b.action, b.touche, b.maintien)
+      ? await clavier.taper(b.action, b.touche, b.maintien, b.double)
       : await telemetrie.declencher(b.action)
     if (resultat !== 'OK' && !resultat.startsWith('touche ')) {
       streamDeck.logger.warn(b.action + ' : ' + resultat)
       await action.showAlert()
+    } else {
+      const t = touches.get(action.id)
+      if (!t) return
+      t.animee = 0   // un appui a toujours son onde
+      animer(t)
+      dessiner(t)
     }
   }
 }

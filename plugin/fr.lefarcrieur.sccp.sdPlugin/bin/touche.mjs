@@ -105,3 +105,33 @@ export function information ({ nom, valeur, couleur, eteint, pied = '' }) {
     (pourcent > 0 ? `<rect x="24" y="107" width="${Math.min(96, Math.max(6, pourcent * 0.96))}" height="6" rx="3" fill="${teinte}"/>` : '') +
     (pied ? texte(pied, 131, 15, '#f0826c', DEMI) : ''))
 }
+
+// Touche d'information à texte : un nom, une valeur, une unité ou une précision.
+// eclat va de 1 (vient de changer) à 0
+export function releve ({ nom, valeur, unite = '', sous = '', couleur, couleurSous, eclat = 0, eteint, pied = '' }) {
+  const vide = valeur === null || valeur === undefined || valeur === ''
+  const teinte = vide ? '#5c646c' : couleur
+  let lignes = [vide ? '—' : String(valeur)]
+  const mots = lignes[0].split(' ')
+  // Un nom de lieu trop long passe sur deux lignes
+  if (mots.length > 1 && !/^-?\d/.test(lignes[0]) && largeur(lignes[0], 34) > 128) {
+    const coupe = Math.ceil(mots.length / 2)
+    lignes = [mots.slice(0, coupe).join(' '), mots.slice(coupe).join(' ')]
+  }
+  const dessous = unite || sous
+  const chiffres = lignes.length > 1
+    ? lignes.map((l, i) => texte(l, 70 + i * 28, 28, '#ffffff', DEMI)).join('')
+    : texte(lignes[0], (dessous ? 85 : 95) + eclat * 5, 40 + eclat * 7, eteint ? '#8b9199' : '#ffffff', FIN)
+  return image(fond(teinte, teinte, teinte, eteint ? 0.05 : 0.09 + eclat * 0.35, 0.05, vide ? 0.25 : 0.7) +
+    (eclat ? `<rect x="5" y="5" width="134" height="134" rx="20" fill="none" stroke="${teinte}" stroke-width="${2 + eclat * 6}"/>` : '') +
+    texte(nom.toUpperCase(), 36, 18, '#aab4b9', DEMI) + chiffres +
+    (unite ? texte(unite, 107, 17, '#aab4b9', DEMI) : '') +
+    (pied ? texte(pied, 130, 15, '#f0826c', DEMI) : sous ? texte(sous, 127, 17, couleurSous || teinte, DEMI) : ''))
+}
+
+// Onde qui part du centre, posée sur une touche : k va de 0 à 4
+export function onde (dessin, k) {
+  const svg = Buffer.from(dessin.split(',')[1], 'base64').toString()
+  return 'data:image/svg+xml;base64,' + Buffer.from(svg.replace('</svg>',
+    `<circle cx="72" cy="72" r="${20 + k * 20}" fill="none" stroke="#ffffff" stroke-width="${7 - k}" stroke-opacity="${0.85 - k * 0.17}"/></svg>`)).toString('base64')
+}
