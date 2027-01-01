@@ -175,7 +175,8 @@ function imageInformation (t) {
   const cle = INFOS[t.reglage.info] ? t.reglage.info : 'boucliers'
   const info = INFOS[cle]
   const valeur = donnees ? info.lire(donnees) ?? null : null
-  const n = niveau(info.seuils, valeur, preferences.lire('alertes.json'))
+  const calme = { boucliers: 'boucliers', hydrogene: 'moteurs', quantum: 'energie' }[cle]
+  const n = donnees?.vaisseau?.calme?.[calme] ? 0 : niveau(info.seuils, valeur, preferences.lire('alertes.json'))
   return information({
     nom: texte(cle, langue), valeur, couleur: ALERTES[n] || info.couleur,
     eteint: n === 3 && clignote, pied: connecte ? '' : texte('horsLigne', langue)

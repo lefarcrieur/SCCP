@@ -67,17 +67,20 @@ const Alertes = (() => {
     const v = d.vaisseau
     if (v) {
       for (const [cle, nom] of [['hydrogene', 'Carburant'], ['quantum', 'Carburant quantique']]) {
-        if (present(v.nom, cle, v[cle])) ajouter(cle, nom, niveau('carburant', v[cle]), v[cle])
+        const coupe = cle === 'hydrogene' ? v.calme?.moteurs : v.calme?.energie
+        if (present(v.nom, cle, v[cle]) && !coupe) ajouter(cle, nom, niveau('carburant', v[cle]), v[cle])
       }
       ajouter('coque', 'Coque', niveau('coque', v.coque), v.coque)
       const faces = (v.boucliers || []).filter(n => n !== null)
       const faible = Math.min(...faces)
-      if (faces.length && present(v.nom, 'boucliers', Math.max(...faces))) {
+      if (faces.length && present(v.nom, 'boucliers', Math.max(...faces)) && !v.calme?.boucliers) {
         ajouter('boucliers', 'Boucliers', niveau('coque', faible), faible)
       }
       if (reglages.voyants.actif) {
         for (const [nom, etat] of Object.entries(v.alertes || {})) {
-          if (String(etat).startsWith('MAJOR')) r.push({ cle: 'voyant-' + nom, nom: nom.toUpperCase(), n: 3, valeur: '' })
+          // Un voyant d'un système volontairement coupé n'est pas une panne
+          const coupe = { shld: v.calme?.boucliers, thr: v.calme?.moteurs, pwr: v.calme?.energie }[nom]
+          if (!coupe && String(etat).startsWith('MAJOR')) r.push({ cle: 'voyant-' + nom, nom: nom.toUpperCase(), n: 3, valeur: '' })
         }
       }
     }

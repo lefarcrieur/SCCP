@@ -40,6 +40,28 @@ function environnement (acteur) {
   }
 }
 
+// Certaines valeurs tombent à zéro sans qu'il y ait de problème : mode NAV, moteurs ou énergie coupés
+const recharge = new Map()
+function silences (v) {
+  const p = v.power
+  const coupe = cle => !!p && (p.powerplants === false || p[cle] === false)
+  const moteurs = coupe('engines')
+  let boucliers = coupe('shield_generators') || v.master_mode?.mode === 'VEHICLE_MASTER_MODE_NAVIGATION'
+  // Au retour, les boucliers se rechargent : on se tait tant qu'ils ne baissent pas
+  const faces = v.shields?.faces || []
+  const total = faces.reduce((somme, f) => somme + f, 0)
+  const nom = v.class_name || v.name
+  if (boucliers) recharge.set(nom, total)
+  else if (recharge.has(nom)) {
+    if (total < recharge.get(nom) - 0.01 || faces.every(f => f >= 0.99)) recharge.delete(nom)
+    else {
+      recharge.set(nom, total)
+      boucliers = true
+    }
+  }
+  return { boucliers, moteurs, energie: !!p && p.powerplants === false }
+}
+
 function vaisseau (v) {
   if (!v) return null
   const i = v.flight?.instruments
@@ -72,7 +94,8 @@ function vaisseau (v) {
       charge: nombre(q.spool_ratio, 2),
       calibrage: nombre(q.calibration_ratio, 2)
     } : null,
-    alertes
+    alertes,
+    calme: silences(v)
   }
 }
 

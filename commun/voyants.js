@@ -40,7 +40,7 @@ voyant(['v_ifcs_vector_decoupling_toggle', 'v_ifcs_vector_decoupling_on'], t => 
 
 // HUD avancé : un réglage par mode
 voyant(['v_flight_advanced_hud_toggle', 'v_flight_advanced_hud_on'], t =>
-  vaisseau(t)?.master_mode?.mode === 'VEHICLE_MASTER_MODE_NAV'
+  vaisseau(t)?.master_mode?.mode === 'VEHICLE_MASTER_MODE_NAVIGATION'
     ? reglages(t)?.advanced_hud_enabled_nav
     : reglages(t)?.advanced_hud_enabled_scm)
 
