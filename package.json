@@ -5,6 +5,7 @@
   "main": "appli/index.js",
   "scripts": {
     "start": "electron .",
+    "icones": "electron outils/packs-icones.js",
     "installateur": "node plugin/fabriquer.js && electron-builder --win"
   },
   "keywords": [],
