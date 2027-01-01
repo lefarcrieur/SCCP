@@ -79,9 +79,19 @@ async function taper (action, defaut, maintien) {
   const noms = combinaison.split('+')
   if (!noms.every(n => Object.hasOwn(TOUCHES, n))) return 'Touche non gérée : ' + combinaison
   if (!jeuAuPremierPlan()) return 'Star Citizen n\'est pas au premier plan'
-  for (const n of noms) envoyer(n, false)
-    await new Promise(resolve => setTimeout(resolve, maintien || 50))
-  for (const n of [...noms].reverse()) envoyer(n, true)
+  // Alt, Ctrl et Maj s'enfoncent avant la touche et se relâchent après elle,
+  // avec un court délai : sinon le jeu peut voir la touche seule
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
+  const estModificateur = n => /^[lr](alt|ctrl|shift)$/.test(n)
+  const modificateurs = noms.filter(estModificateur)
+  const touches = noms.filter(n => !estModificateur(n))
+  for (const n of modificateurs) envoyer(n, false)
+  if (modificateurs.length) await pause(40)
+  for (const n of touches) envoyer(n, false)
+  await pause(maintien || 50)
+  for (const n of [...touches].reverse()) envoyer(n, true)
+  if (modificateurs.length) await pause(40)
+  for (const n of [...modificateurs].reverse()) envoyer(n, true)
   return 'touche ' + combinaison
 }
 

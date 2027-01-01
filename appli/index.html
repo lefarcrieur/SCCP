@@ -76,6 +76,24 @@
   .emplacement.allume .raccourci { color: #0b0d10; border-color: #0b0d1066 }
   #scene .emplacement.arme { background: #c33; border-color: #fbb }
 
+  /* Bouton d'énergie : − | nom | +, au format d'un bouton normal */
+  #scene .emplacement.combine { flex-direction: row; gap: 0; padding: 0; align-items: stretch }
+  #pages .combine button { position: relative; border: 0; border-radius: 0; background: none; color: inherit; padding: 0 }
+  #pages .combine .cran { flex: none; width: 44px; font-size: 34px; font-weight: 600; color: #fff; background: #ffffff12 }
+  #pages .combine .cran:first-child { border-right: 1.5px solid color-mix(in srgb, var(--c) 60%, transparent); border-radius: 16px 0 0 16px }
+  #pages .combine .cran:last-child { border-left: 1.5px solid color-mix(in srgb, var(--c) 60%, transparent); border-radius: 0 16px 16px 0 }
+  #pages .combine .cran.tenu, #pages .combine .cran.atteint { background: color-mix(in srgb, var(--c) 55%, transparent) }
+  #pages .combine .cran.atteint { font-size: 16px; letter-spacing: 0 }
+  #pages .combine .milieu { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; line-height: 1.05 }
+  #pages .combine .milieu .nom { font-size: 19px; letter-spacing: .02em }
+  #pages .combine .milieu .nom.long { font-size: 15px }
+  .combine.bas .milieu svg { width: 28px; height: 28px }
+  /* Allumé : seul le milieu se remplit */
+  #scene .emplacement.combine.allume { color: #dfe5e8; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 20%, #0c0e11), color-mix(in srgb, var(--c) 6%, #0c0e11)) }
+  #pages .combine.allume .milieu { color: #0b0d10; background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 78%, #000)) }
+  /* En modification, on déplace le bouton entier */
+  #pages .combine.deplacable button, #pages .combine.choisie button { pointer-events: none }
+
   #scene #retour { left: 560px; top: 112px; width: 820px; text-align: center; font-size: 18px; color: #aab2ba }
 
   #scene > #emotes { left: 164px; top: 14px; width: 2382px; height: 692px; z-index: 5;
@@ -276,7 +294,48 @@
     effacement = setTimeout(() => texte('retour', ''), 4000)
   }
 
+  // Les boutons d'énergie portent aussi − et + : appui bref, un cran ; appui long, minimum ou maximum
+  const ENERGIE = { v_power_toggle_weapons: 'weapons', v_power_toggle_shields: 'shields', v_power_toggle_thrusters: 'engine' }
+  function boutonEnergie (b) {
+    const nom = nomDe(b)
+    const [, icone, couleur] = styleDe(b)
+    const bloc = creer('div', '', 'emplacement combine')
+    bloc.style.setProperty('--c', couleur)
+    const milieu = creer('button', '', 'milieu')
+    milieu.append(dessin(icone), creer('span', nom, 'nom' + (nom.length > 9 ? ' long' : '')))
+    milieu.onpointerup = () => sccp.action(b.action).then(r => annoncer(nom + ' : ' + trMessage(r)))
+    const cran = (signe, appui, maintenu) => {
+      const zone = creer('button', signe, 'cran')
+      const envoyer = (sens, mention) => sccp.action('v_engineering_assignment_' + ENERGIE[b.action] + '_' + sens)
+        .then(r => annoncer(nom + ' ' + mention + ' : ' + trMessage(r)))
+      let minuterie = null
+      let retour = null
+      // Après un appui long : la zone affiche MAX ou MIN une seconde, puis redevient normale
+      const montrer = mention => {
+        clearTimeout(retour)
+        zone.textContent = mention
+        zone.classList.add('atteint')
+        retour = setTimeout(() => { zone.textContent = signe; zone.classList.remove('atteint') }, 1000)
+      }
+      const annuler = () => { clearTimeout(minuterie); minuterie = null; zone.classList.remove('tenu') }
+      zone.onpointerdown = () => {
+        zone.classList.add('tenu')
+        minuterie = setTimeout(() => { annuler(); montrer(maintenu.toUpperCase()); envoyer(maintenu, maintenu.toUpperCase()) }, 500)
+      }
+      zone.onpointerup = () => {
+        if (minuterie === null) return   // l'appui long est déjà parti
+        annuler()
+        envoyer(appui, signe)
+      }
+      zone.onpointercancel = zone.onpointerleave = annuler
+      return zone
+    }
+    bloc.append(cran('−', 'decrease', 'min'), milieu, cran('+', 'increase', 'max'))
+    return bloc
+  }
+
   function boutonAction (b) {
+    if (ENERGIE[b.action]) return boutonEnergie(b)
     const libelle = nomDe(b)
     const [, icone, couleur] = styleDe(b)
     const bouton = creer('button', '', 'emplacement' + (b.confirmer ? ' danger' : ''))
