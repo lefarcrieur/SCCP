@@ -3,12 +3,12 @@
   const PALETTES = [['Acier (défaut)', '#b4c2ce'], ['Ambre', '#e6ad3e'], ['Glacier', '#7fd6ff'],
     ['Écarlate', '#ff6f61'], ['Violet', '#b79bff']]
   const PAGES = [['Boutons', 'screen'], ['Couleurs', 'bulb'], ['Affichage', 'map'], ['Langue', 'globe'], ['Alertes', null], ['Stream Deck', 'screen'], ['À propos', 'shield']]
-  const ICONES_CATEGORIE = { ...ICONE_ONGLET, Emotes: 'screen', Autres: 'bag' }
 
   let page = 'Boutons'
   let liste = []
   let reelles = {}            // touches réellement utilisées par les boutons affichés
-  let categorie = 'On foot'
+  let categorie = 'vol'
+  let sous = ''
   let seulement = false
   let recherche = ''
   let numero = 0
@@ -32,9 +32,13 @@
     #reglages button.carte { display: block; border-width: 2px; border-radius: 6px 22px }
     #reglages button.carte.oui { border-color: #3fae76; background: linear-gradient(180deg, #14352a, #0d1a17) }
     #reglages .carte span, #reglages .carte i { position: absolute; font-style: normal; pointer-events: none; text-align: left }
-    #reglages .carte svg { position: absolute; left: 22px; top: 44px; width: 52px; height: 52px; color: #8b9199 }
+    #reglages .carte { border-left-width: 8px !important }
+    #reglages button.famille { flex-direction: column; gap: 3px; font-size: 17px; border-bottom-width: 3px }
+    #reglages button.famille svg { width: 26px; height: 26px }
+    #reglages .famille small { position: absolute; right: 9px; top: 5px; font-size: 13px; color: #8b9199 }
+    #reglages .carte svg { position: absolute; left: 22px; top: 38px; width: 52px; height: 52px; color: #8b9199 }
     #reglages .carte.oui svg { color: #7ee0ac }
-    #reglages .inter { left: 372px; top: 56px; width: 68px; height: 34px; border-radius: 17px; background: #2a3037 }
+    #reglages .inter { left: 372px; top: 46px; width: 68px; height: 34px; border-radius: 17px; background: #2a3037 }
     #reglages .inter::after { content: ''; position: absolute; left: 5px; top: 5px; width: 24px; height: 24px;
       border-radius: 50%; background: #8b9199 }
     #reglages .oui .inter { background: #238a57 }
@@ -70,31 +74,32 @@
   const puis = quoi => () => { quoi(); dessiner() }
 
   // --- Page Boutons ---
-  const categorieDe = b => b.page === 'Emotes' ? 'Emotes' : ongletDe(b)
-
   function carte (b, x, y) {
-    const [, icone] = styleDe(b)
-    const c = touche(x, y, 466, 148, '', async () => {
+    const [, icone, couleur] = styleDe(b)
+    const c = touche(x, y, 466, 128, '', async () => {
       b.actif = await sccp.basculer(b.action)
       dessiner()
     }, 'carte' + (b.actif ? ' oui' : ''))
-    const ligne = (contenu, haut, taille, couleur) => {
+    c.style.borderLeftColor = couleur
+    const ligne = (contenu, haut, taille, teinte) => {
       const s = creer('span', contenu)
-      Object.assign(s.style, { left: '98px', top: haut + 'px', fontSize: taille + 'px', color: couleur,
-        width: '262px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' })
+      Object.assign(s.style, { left: '90px', top: haut + 'px', fontSize: taille + 'px', color: teinte,
+        width: '270px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' })
       c.append(s)
       return s
     }
-    c.append(dessin(icone))
+    const image = dessin(icone)
+    image.style.color = couleur
+    c.append(image)
     // Les noms traduits du jeu peuvent être longs : ils passent alors sur deux lignes
-    const titre = ligne(nomDe(b), 28, 27, '#dfe5e8')
+    const titre = ligne(nomDe(b), 20, 26, '#dfe5e8')
     if (nomDe(b).length > 18) {
-      Object.assign(titre.style, { top: '18px', fontSize: '20px', whiteSpace: 'normal', lineHeight: '1.15', maxHeight: '48px' })
+      Object.assign(titre.style, { top: '10px', fontSize: '19px', whiteSpace: 'normal', lineHeight: '1.15', maxHeight: '44px' })
     }
-    ligne(tr(b.actif ? '✓ Affiché' : 'Masqué'), 72, 19, b.actif ? '#5fd68a' : '#6c737b')
+    ligne(tr(b.actif ? '✓ Affiché' : 'Masqué'), 62, 18, b.actif ? '#5fd68a' : '#6c737b')
     if (b.touche !== undefined) {
       const combinaison = reelles[b.action] ?? b.touche
-      ligne(combinaison ? tr('Clavier : {t}', { t: touches(combinaison) }) : tr('Clavier : aucune touche'), 108, 16, '#8b9199')
+      ligne(combinaison ? tr('Clavier : {t}', { t: touches(combinaison) }) : tr('Clavier : aucune touche'), 92, 15, '#8b9199')
     }
     c.append(creer('i', '', 'inter'))
   }
@@ -103,19 +108,25 @@
     ecrire(330, 24, tr('Choisis les boutons affichés'), 32)
     ecrire(330, 76, tr('Touche une carte pour l’ajouter ou la retirer.'), 19, '#8b9199')
 
-    if (categorie === 'Emotes' && !recherche) {
+    if (categorie === 'emotes' && !recherche) {
       touche(1100, 28, 620, 66, (menuEmotes() ? '✓ ' : '') + tr('Bouton EMOTES sur la page On foot'), puis(() => {
         try { localStorage.setItem('menuEmotes', menuEmotes() ? 'non' : 'oui') } catch {}
       }), menuEmotes() ? 'ici' : '', 21)
     }
 
-    const presentes = new Set(liste.map(categorieDe))
-    const categories = ['On foot', 'Flight', 'Scan', 'Mining', 'Salvage',
-      ...['Emotes', 'Autres'].filter(c => presentes.has(c))]
-    categories.forEach((nom, i) => {
-      const b = touche(330, 120 + i * 83, 270, 76, '', puis(() => { categorie = nom; recherche = ''; numero = 0 }),
-        'gauche' + (!recherche && nom === categorie ? ' ici' : ''))
-      b.append(dessin(ICONES_CATEGORIE[nom]), tr(nom))
+    // À gauche, les familles, dans la couleur de leurs boutons
+    const choisir = (c, s = '') => puis(() => { categorie = c; sous = s; recherche = ''; numero = 0 })
+    ;[...Familles.CLASSEMENT, ['tous', 'Toutes', 'bag', '#dfe5e8']].forEach(([cle, nom, icone, couleur], i) => {
+      const b = touche(322 + (i % 2) * 147, 116 + Math.floor(i / 2) * 99, 139, 91, '', choisir(cle), 'famille', 17)
+      const image = dessin(icone)
+      image.style.color = couleur
+      const nombre = cle === 'tous' ? liste.length : liste.filter(x => Familles.groupe(x) === cle).length
+      b.append(image, tr(nom), creer('small', String(nombre)))
+      b.style.borderBottomColor = couleur
+      if (!recherche && cle === categorie) {
+        b.style.borderColor = couleur
+        b.style.background = couleur + '26'
+      }
     })
 
     const champ = touche(1760, 28, 480, 66, '', puis(() => { clavier = !clavier; numero = 0 }),
@@ -124,17 +135,34 @@
     touche(2260, 28, 280, 66, tr('Affichés seulement'), puis(() => { seulement = !seulement; numero = 0 }),
       seulement ? 'ici' : '', 20)
 
-    const resultats = liste.filter(b =>
-      (recherche ? sansAccent(nomDe(b) + ' ' + b.libelle + ' ' + b.action).includes(recherche)
-        : categorieDe(b) === categorie) &&
-      (!seulement || b.actif))
+    const famille = liste.filter(b => categorie === 'tous' || Familles.groupe(b) === categorie)
+    const resultats = (recherche
+      ? liste.filter(b => sansAccent(nomDe(b) + ' ' + b.libelle + ' ' + b.action).includes(recherche))
+      : famille.filter(b => !sous || Familles.sousGroupe(b) === sous)
+    ).filter(b => !seulement || b.actif)
+
+    // En haut, les sous-catégories (masquées pendant une recherche ou la saisie au clavier)
+    const classe = Familles.CLASSEMENT.find(c => c[0] === categorie)
+    const avecSous = !recherche && !clavier && categorie !== 'tous'
+    if (avecSous) {
+      const noms = ['', ...classe[4].map(s => s[0]), ...(classe[4].length ? ['Divers'] : [])]
+        .filter(n => !n || famille.some(b => Familles.sousGroupe(b) === n))
+      const large = Math.min(230, Math.floor((1914 - (noms.length - 1) * 10) / noms.length))
+      noms.forEach((n, i) => {
+        const nombre = n ? famille.filter(b => Familles.sousGroupe(b) === n).length : famille.length
+        touche(626 + i * (large + 10), 116, large, 64, tr(n || 'Tout') + '  ' + nombre, choisir(categorie, n),
+          n === sous ? 'ici' : '', large < 220 ? 17 : 20)
+      })
+    }
+
+    const haut = avecSous ? 196 : 120
     const parPage = clavier ? 8 : 12
     const pages = Math.max(1, Math.ceil(resultats.length / parPage))
     numero = (numero + pages) % pages
     resultats.slice(numero * parPage, (numero + 1) * parPage)
-      .forEach((b, i) => carte(b, 626 + (i % 4) * 482, 120 + Math.floor(i / 4) * 160))
+      .forEach((b, i) => carte(b, 626 + (i % 4) * 482, haut + Math.floor(i / 4) * 138))
     if (!resultats.length) {
-      ecrire(626, 160, tr(recherche ? 'Aucune commande trouvée.' : 'Aucune commande dans cette catégorie.'), 24, '#8b9199')
+      ecrire(626, haut + 40, tr(recherche ? 'Aucune commande trouvée.' : 'Aucune commande dans cette catégorie.'), 24, '#8b9199')
     }
 
     if (clavier) {

@@ -49,7 +49,31 @@
   const integree = action => !ENERGIE[action] && Object.values(ENERGIE).some(d => commandes(d).includes(action))
   const porteur = action => Object.keys(ENERGIE).find(p => commandes(ENERGIE[p]).includes(action))
 
-  const tout = { famille, couleur, ENERGIE, integree, porteur }
+  // Classement de l'écran de recherche : familles, puis sous-catégories
+  // Une commande va dans la première sous-catégorie qui la reconnaît, sinon dans « Divers »
+  const CLASSEMENT = [
+    ['vol', 'Vol', 'map', COULEURS.vol, [['Pilotage', /pitch|yaw|roll|strafe|brake|boost|afterburner|accel|space_brake|move/], ['Assistances', /ifcs/],
+      ['Train, VTOL', /landing|autoland|vtol|transform|deploy/], ['Allumage, feux', /light|flightready|power/], ['Modes', /mode/], ['Caméra', /spectate|view/]]],
+    ['navigation', 'Navigation', 'globe', COULEURS.navigation, []],
+    ['combat', 'Combat', 'scan', ROUGE, [['Tourelles', /turret/], ['Cibles', /target/], ['Visée, vues', /ads_|view|look|spectate|zoom|mfd/], ['Armes', /weapon|gun|missile|fire/]]],
+    ['defense', 'Défense', 'shield', VERT, []],
+    ['energie', 'Énergie', 'bulb', JAUNE, []],
+    ['metiers', 'Métiers', 'pick', COULEURS.metiers, [['Récupération', /salvage/], ['Minage', /mining|jettison/], ['Scan', /scan|ping/], ['Tracteur', /tractor/]]],
+    ['acces', 'Accès, sièges', 'exit', COULEURS.acces, []],
+    ['personnage', 'Personnage', 'helmet', COULEURS.personnage, [['Corps à corps', /melee|takedown|unarmed|attack|throw/],
+      ['Équipement', /pit|qs_|select_|reload|ammo|holster|drop|inspect|customize|equip|attach|helmet|visor|flashlight|consume|port_|lowered|scope/],
+      ['Déplacement', /move|gp_|jump|crouch|prone|sprint|walk|lean|ledge|eva_|zgt_|speed/]]],
+    ['interface', 'Interface', 'screen', COULEURS.interface, [['Écrans MFD', /mfd/], ['Caméra, vues', /view|look|spectate/], ['Casque VR', /hmd|headtrack/]]],
+    ['communication', 'Radio, social', 'ammo', COULEURS.communication, []],
+    ['emotes', 'Emotes', 'screen', '#ab97ee', []]
+  ]
+  const groupe = b => b.page === 'Emotes' || /^emote_/i.test(b.action) ? 'emotes' : famille(b)
+  function sousGroupe (b) {
+    const g = CLASSEMENT.find(c => c[0] === groupe(b))
+    return g[4].length ? (g[4].find(s => s[1].test(b.action)) || ['Divers'])[0] : ''
+  }
+
+  const tout = { famille, couleur, ENERGIE, integree, porteur, CLASSEMENT, groupe, sousGroupe }
   if (typeof module !== 'undefined') module.exports = tout
   else window.Familles = tout
 })()

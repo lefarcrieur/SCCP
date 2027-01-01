@@ -143,6 +143,9 @@ styleModifier.textContent = `
   #choisir button.ici { border-color: var(--accent); box-shadow: inset 0 0 22px color-mix(in srgb, var(--accent) 22%, transparent) }
   #choisir span { position: absolute }
   #choisir .commande { width: 374px; height: 112px; font-size: 23px; text-transform: uppercase; line-height: 1.1 }
+  #choisir button.famille { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    font-size: 14px; line-height: 1.1; padding: 2px; border-bottom-width: 3px }
+  #choisir .famille svg { width: 28px; height: 28px }
   #choisir .commande small { display: block; font-size: 14px; color: #8b9199; text-transform: none }`
 document.head.append(styleModifier)
 
@@ -268,19 +271,20 @@ async function poser (onglet, place, action) {
 }
 
 // ----- Choix d'une commande -----
-const CATEGORIES = ['On foot', 'Flight', 'Scan', 'Mining', 'Salvage', 'Emotes', 'Autres']
-const PAR_ECRAN = 16
+// Famille proposée à l'ouverture selon l'onglet
+const DEPART = { 'On foot': ['personnage'], Flight: ['vol'], Scan: ['metiers', 'Scan'],
+  Mining: ['metiers', 'Minage'], Salvage: ['metiers', 'Récupération'] }
 
 async function ouvrirChoix (onglet, place) {
   figer()
   const toutes = await sccp.catalogue()
   toutes.push({ action: EMOTES, libelle: tr('Bouton EMOTES'), page: 'Emotes' })
-  let categorie = CATEGORIES.includes(onglet) ? onglet : 'On foot'
+  let [categorie, sous = ''] = DEPART[onglet] || ['vol']
   let recherche = ''
   let clavier = false
   let numero = 0
   const nom = b => b.action === EMOTES ? tr('Bouton EMOTES') : nomDe(b)
-  const categorieDe = b => estEmote(b) || b.action === EMOTES ? 'Emotes' : ongletDe(b)
+  const categorieDe = b => b.action === EMOTES ? 'emotes' : Familles.groupe(b)
   // Le panneau s'ouvre du côté opposé à l'emplacement touché
   panneauChoix.style.left = (PLACES[place][0] < 1100 ? 660 : 164) + 'px'
   panneauChoix.hidden = false
@@ -305,23 +309,52 @@ async function ouvrirChoix (onglet, place) {
     zone(1060, 18, 590, 62, recherche ? recherche.toUpperCase() : tr('Rechercher…'),
       puis(() => { clavier = !clavier; numero = 0 }), clavier ? 'ici' : '')
     zone(1670, 18, 180, 62, tr('ANNULER'), () => { panneauChoix.hidden = true })
-    CATEGORIES.forEach((c, i) => zone(30, 100 + i * 82, 240, 72, tr(c),
-      puis(() => { categorie = c; recherche = ''; numero = 0 }), !recherche && c === categorie ? 'ici' : ''))
+    Familles.CLASSEMENT.forEach(([cle, titre, icone, couleur], i) => {
+      const b = zone(30 + (i % 2) * 124, 100 + Math.floor(i / 2) * 98, 116, 92, '',
+        puis(() => { categorie = cle; sous = ''; recherche = ''; numero = 0 }), 'famille')
+      const image = dessin(icone)
+      image.style.color = couleur
+      b.append(image, tr(titre))
+      b.style.borderBottomColor = couleur
+      if (!recherche && cle === categorie) {
+        b.style.borderColor = couleur
+        b.style.background = couleur + '26'
+      }
+    })
 
-    const liste = toutes.filter(b => recherche
-      ? sansAccent(nom(b) + ' ' + b.action).includes(recherche)
-      : categorieDe(b) === categorie).sort((a, b) => nom(a).localeCompare(nom(b)))
-    const parPage = clavier ? 8 : PAR_ECRAN
+    const famille = toutes.filter(b => categorieDe(b) === categorie)
+    const liste = (recherche
+      ? toutes.filter(b => sansAccent(nom(b) + ' ' + b.action).includes(recherche))
+      : famille.filter(b => !sous || Familles.sousGroupe(b) === sous)
+    ).sort((a, b) => nom(a).localeCompare(nom(b)))
+
+    const avecSous = !recherche && !clavier
+    if (avecSous) {
+      const classe = Familles.CLASSEMENT.find(c => c[0] === categorie)
+      const noms = ['', ...classe[4].map(s => s[0]), ...(classe[4].length ? ['Divers'] : [])]
+        .filter(n => !n || famille.some(b => Familles.sousGroupe(b) === n))
+      const large = Math.min(210, Math.floor((1554 - (noms.length - 1) * 8) / noms.length))
+      noms.forEach((n, i) => {
+        const nombre = n ? famille.filter(b => Familles.sousGroupe(b) === n).length : famille.length
+        const b = zone(300 + i * (large + 8), 100, large, 62, tr(n || 'Tout') + '  ' + nombre,
+          puis(() => { sous = n; numero = 0 }), n === sous ? 'ici' : '')
+        b.style.fontSize = (large < 205 ? 16 : 20) + 'px'
+      })
+    }
+
+    const haut = avecSous ? 176 : 100
+    const parPage = clavier ? 8 : 12
     const pages = Math.max(1, Math.ceil(liste.length / parPage))
     numero = (numero + pages) % pages
     const ici = lireDisposition()[onglet] || []
     liste.slice(numero * parPage, (numero + 1) * parPage).forEach((b, i) => {
-      const c = zone(300 + (i % 4) * 390, 100 + Math.floor(i / 4) * 125, 374, 112, nom(b),
+      const c = zone(300 + (i % 4) * 390, haut + Math.floor(i / 4) * 125, 374, 112, nom(b),
         () => poser(onglet, place, b.action), 'commande')
+      c.style.borderLeft = '8px solid ' + (b.action === EMOTES ? VIOLET : styleDe(b)[2])
       const note = ici.includes(b.action) ? tr('Déjà sur cette page') : b.touche ? tr('Clavier : {t}', { t: touches(b.touche) }) : ''
       if (note) c.append(creer('small', note))
     })
-    if (!liste.length) ecrit(300, 130, tr('Aucune commande trouvée.'), 24)
+    if (!liste.length) ecrit(300, haut + 30, tr('Aucune commande trouvée.'), 24)
 
     if (clavier) {
       const taper = t => puis(() => { recherche = t; numero = 0 })
