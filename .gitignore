@@ -6,3 +6,5 @@ dist/
 plugin/*/commun/
 logs/
 plugin/*/ui/listes.js*
+
+icones/
