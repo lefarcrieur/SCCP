@@ -198,7 +198,7 @@
     v_lights_off: 'Lights Off', v_cooler_throttle_up: 'Cooler', emote_attention: 'Attention', emote_atease: 'At Ease' }
   // Emotes : nom complet tiré de l'identifiant (emote_thank_you -> Thank You)
   const estEmote = b => b.page === 'Emotes' || /^emote_/i.test(b.action)
-  let nomsJeu = {}   // noms tirés de la traduction installée dans le jeu
+  let nomsJeu = {}   // noms de SCCP dans la langue du jeu
   // Le refroidissement n'a qu'un bouton, à − et + : son nom ne porte pas de signe
   const nomDe = b => {
     const nom = nomsJeu[b.action] || nomOrigine(b)

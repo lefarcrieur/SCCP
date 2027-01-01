@@ -22,7 +22,7 @@ Dépendances : `@grpc/grpc-js`, `@grpc/proto-loader`, `koffi` (appels Windows) ;
 - Dossier du jeu : recherché sur les lecteurs C à Z, ou choisi par le joueur.
 - `attributes.xml` : phrase secrète.
 - `actionmaps.xml` : raccourcis personnalisés.
-- `user.cfg` et `global.ini` : langue et noms de la traduction installée. Les noms restés en anglais sont complétés par ceux de SCCP (FR, DE, ES, PT, IT).
+- `user.cfg` : langue du jeu (la présence de `global.ini` est vérifiée, son contenu n'est pas lu). Les noms affichés sont ceux de SCCP (FR, DE, ES, PT, IT).
 
 ## 4. Commandes
 - Si le jeu propose la commande dans l'API, SCCP l'envoie par l'API.

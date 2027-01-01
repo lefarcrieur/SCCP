@@ -47,7 +47,7 @@
   const texte = (parent, x, y, contenu, taille = 20, couleur = '#dfe5e8', ancre = 'start', espace) =>
     el(parent, 'text', { x, y, 'font-size': taille, fill: couleur, 'text-anchor': ancre,
       ...(espace ? { 'letter-spacing': espace } : {}) }, contenu)
-  // Libellés repris de la traduction du jeu quand elle est installée, en anglais sinon
+  // Libellés de SCCP dans la langue du jeu, en anglais sinon
   let jeu = {}
   const enJeu = mot => jeu[mot] ?? mot
   const libelles = []

@@ -335,7 +335,7 @@
         puis(() => changerLangue(code)), code === langue ? 'ici' : '', 34)
     })
     ecrire(330, 560, tr('Le changement est immédiat, sans redémarrage.'), 20, '#8b9199')
-    ecrire(330, 600, tr('Les noms des commandes suivent la traduction installée dans le jeu, s’il y en a une.'), 20, '#8b9199')
+    ecrire(330, 600, tr('Les noms des commandes sont ceux de SCCP, dans la langue du jeu.'), 20, '#8b9199')
   }
 
   // --- Page Alertes ---

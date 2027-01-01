@@ -87,7 +87,7 @@ Touchez **RÉGLAGES**, puis choisissez une page à gauche. **← RETOUR** revien
 
 **Affichage** – choisir l’écran (s’il y en a plusieurs) et le mode **Plein écran** ou **Fenêtre**. SCCP redémarre pour appliquer le changement.
 
-**Langue** – français, anglais, allemand, espagnol, portugais (Brésil) ou italien, sans redémarrage. Les noms des commandes suivent la traduction installée dans le jeu.
+**Langue** – français, anglais, allemand, espagnol, portugais (Brésil) ou italien, sans redémarrage. Les noms des commandes sont ceux de SCCP, dans la langue du jeu.
 
 **Alertes** – activer ou couper toutes les alertes, ou chacune séparément, et régler les seuils par pas de 5 %. Seuils d’origine :
 
@@ -217,7 +217,7 @@ Tap **SETTINGS**, then pick a page on the left. **← BACK** returns to the main
 
 **Display** – choose the screen (if there are several) and **Full screen** or **Window**. SCCP restarts to apply the change.
 
-**Language** – French, English, German, Spanish, Portuguese (Brazil) or Italian, without restarting. Command names follow the translation installed in the game.
+**Language** – French, English, German, Spanish, Portuguese (Brazil) or Italian, without restarting. Command names are SCCP's own, in the game's language.
 
 **Alerts** – turn all alerts, or each one, on or off, and set thresholds in 5% steps. Default thresholds:
 

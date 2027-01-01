@@ -16,7 +16,7 @@ Panneau de commandes gratuit pour Star Citizen : une application pour écran tac
 - sur le Stream Deck, affiche aussi le lieu, l'environnement, les instruments de vol, le saut quantique et les alertes, avec de brèves animations ;
 - tient un journal de bord sur votre PC (application) ;
 - signale quand une nouvelle version est disponible (application) ;
-- reprend les noms de commandes de la traduction installée dans le jeu, et vos raccourcis clavier.
+- affiche ses propres noms de commandes dans la langue du jeu, et reprend vos raccourcis clavier.
 
 ### Aperçu
 
@@ -71,7 +71,7 @@ Free control panel for Star Citizen: an application for a touch screen (Corsair 
 - on the Stream Deck, also shows location, environment, flight instruments, quantum travel and alerts, with short animations;
 - keeps a logbook on your PC (application);
 - tells you when a new version is available (application);
-- uses the command names from the translation installed in the game, and your key bindings.
+- shows its own command names in the game's language, and uses your key bindings.
 
 ### Preview
 

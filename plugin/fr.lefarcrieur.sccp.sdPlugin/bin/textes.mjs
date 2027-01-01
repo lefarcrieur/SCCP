@@ -1,4 +1,4 @@
-// Les textes propres à SCCP. Les noms des commandes, eux, suivent la traduction installée dans le jeu.
+// Les textes propres à SCCP. Les noms des commandes, eux, viennent de commun/noms-*.json, dans la langue du jeu.
 export const LANGUES = { fr: 'Français', en: 'English', de: 'Deutsch', es: 'Español', pt: 'Português (Brasil)', it: 'Italiano' }
 const COLONNES = Object.keys(LANGUES)
 // Ordre : fr, en, de, es, pt, it

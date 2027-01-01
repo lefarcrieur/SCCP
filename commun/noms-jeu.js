@@ -1,9 +1,8 @@
-// Textes tels que le joueur les voit dans le jeu : lus dans la traduction installée.
+// Langue du jeu : SCCP ne lit dans le jeu que la langue choisie, puis affiche ses propres traductions.
 // Lecture seule : aucun fichier du jeu n'est modifié.
 const fs = require('fs')
 const path = require('path')
 const { trouverReglages } = require('./installation')
-const empreinte = require('./empreinte')
 
 // Remonte depuis les réglages du joueur jusqu'au dossier qui contient « user » (LIVE)
 function dossierJeu () {
@@ -15,66 +14,41 @@ function dossierJeu () {
   return null
 }
 
-// Le fichier compte près de 100 000 lignes : on ne le relit que s'il a changé
-let memoire = {}
-function lireIni (fichier) {
-  const textes = {}
-  for (const ligne of fs.readFileSync(fichier, 'utf8').split(/\r?\n/)) {
-    const i = ligne.indexOf('=')
-    if (i > 0) textes[ligne.slice(0, i).replace(/^\uFEFF/, '').split(',')[0].trim().toLowerCase()] = ligne.slice(i + 1).trim()
+// Code court de la langue du jeu ; « en » sans traduction installée.
+// La présence du fichier de traduction est vérifiée, son contenu n'est pas lu.
+function langueJeu () {
+  try {
+    const jeu = dossierJeu()
+    const config = fs.readFileSync(path.join(jeu, 'user.cfg'), 'utf8')
+    const langue = config.match(/^[ \t]*g_language[ \t]*=[ \t]*([a-z_()]+)/im)[1].toLowerCase()
+    if (!fs.existsSync(path.join(jeu, 'data', 'Localization', langue, 'global.ini'))) return 'en'
+    const codes = { french: 'fr', german: 'de', spanish: 'es', portuguese: 'pt', italian: 'it' }
+    return codes[langue.split('_')[0]] || 'en'
+  } catch {
+    return 'en'
   }
-  return textes
-}
-function traduction () {
-  const jeu = dossierJeu()
-  const config = fs.readFileSync(path.join(jeu, 'user.cfg'), 'utf8')
-  const langue = config.match(/^[ \t]*g_language[ \t]*=[ \t]*([a-z_()]+)/im)?.[1].toLowerCase()
-  const fichier = path.join(jeu, 'data', 'Localization', langue, 'global.ini')
-  const date = fs.statSync(fichier).mtimeMs
-  if (memoire.fichier !== fichier || memoire.date !== date) {
-    const textes = lireIni(fichier)
-    // Les textes anglais d'origine servent à repérer ce que la traduction a laissé en anglais
-    let origine = {}
-    try { origine = JSON.parse(fs.readFileSync(path.join(__dirname, 'empreintes.json'), 'utf8')) } catch {}
-    memoire = { fichier, date, langue, textes, origine }
-  }
-  return memoire
 }
 
-// La traduction du jeu passe toujours en premier. Les noms qu'elle laisse en anglais
-// sont remplacés par ceux de SCCP (noms-fr.json, noms-de.json…), selon la langue du jeu.
+// Noms des commandes propres à SCCP (noms-fr.json, noms-de.json…), selon la langue du jeu
 function nomsJeu () {
   try {
-    const { langue, textes, origine } = traduction()
-    let cles = {}
-    try { cles = JSON.parse(fs.readFileSync(path.join(__dirname, 'cles.json'), 'utf8')) } catch {}
-    let noms = {}
-    const code = { french: 'fr', german: 'de', spanish: 'es', portuguese: 'pt', italian: 'it' }[langue.split('_')[0]]
-    try { noms = JSON.parse(fs.readFileSync(path.join(__dirname, 'noms-' + code + '.json'), 'utf8')) } catch {}
-    for (const [action, cle] of Object.entries(cles)) {
-      const texte = textes[cle]
-      if (texte && (empreinte(texte) !== origine[cle] || !noms[action])) noms[action] = texte.replace(/\\n/g, ' ')
-    }
-    return noms
+    return JSON.parse(fs.readFileSync(path.join(__dirname, 'noms-' + langueJeu() + '.json'), 'utf8'))
   } catch {
-    return {}   // pas de traduction installée : SCCP garde les noms anglais
+    return {}   // jeu en anglais : SCCP garde les noms anglais
   }
 }
 
-// Libellés du panneau d'informations qui existent dans les textes du jeu
-const CLES_PANNEAU = {
-  Environment: 'mobiglas_ui_personalstatus_environment',
-  Atmosphere: 'rn_stat_atmosphere',
-  Pressure: 'mobiglas_ui_personalstatus_pressure',
-  Gravity: 'mobiglas_ui_personalstatus_gravity',
-  Radiation: 'mobiglas_ui_personalstatus_radiation',
-  Jurisdiction: 'hud_scanning_info_jurisdiction',
-  Wallet: 'mobiglas_appname_wallet',
-  CrimeStat: 'mobiglas_ui_crimestatlabel'
-}
-// Ceux que le jeu n'a pas : traduits par SCCP dans la langue du jeu
-const COLONNES = ['french', 'german', 'spanish', 'portuguese', 'italian']
+// Libellés du panneau d'informations, traduits par SCCP dans la langue du jeu
+const COLONNES = ['fr', 'de', 'es', 'pt', 'it']
 const COMPLEMENTS = {
+  Environment: ['Environnement', 'Umgebung', 'Entorno', 'Ambiente', 'Ambiente'],
+  Atmosphere: ['Atmosphère', 'Atmosphäre', 'Atmósfera', 'Atmosfera', 'Atmosfera'],
+  Pressure: ['Pression', 'Druck', 'Presión', 'Pressão', 'Pressione'],
+  Gravity: ['Gravité', 'Schwerkraft', 'Gravedad', 'Gravidade', 'Gravità'],
+  Radiation: ['Radiation', 'Strahlung', 'Radiación', 'Radiação', 'Radiazioni'],
+  Jurisdiction: ['Juridiction', 'Gerichtsbarkeit', 'Jurisdicción', 'Jurisdição', 'Giurisdizione'],
+  Wallet: ['Portefeuille', 'Geldbörse', 'Cartera', 'Carteira', 'Portafoglio'],
+  CrimeStat: ['CrimeStat', 'CrimeStat', 'CrimeStat', 'CrimeStat', 'CrimeStat'],
   Breathable: ['Respirable', 'Atembar', 'Respirable', 'Respirável', 'Respirabile'],
   'Not breathable': ['Non respirable', 'Nicht atembar', 'No respirable', 'Irrespirável', 'Non respirabile'],
   Intoxication: ['Ivresse', 'Rausch', 'Intoxicación', 'Embriaguez', 'Ebbrezza'],
@@ -122,27 +96,9 @@ const COMPLEMENTS = {
 
 // { 'Libellé anglais': 'traduction' } ; vide si le jeu est en anglais
 function textesJeu () {
-  try {
-    const { langue, textes } = traduction()
-    if (langue === 'english') return {}
-    const resultat = {}
-    const colonne = COLONNES.indexOf(langue.split('_')[0])
-    if (colonne >= 0) for (const [mot, versions] of Object.entries(COMPLEMENTS)) resultat[mot] = versions[colonne]
-    for (const [mot, cle] of Object.entries(CLES_PANNEAU)) if (textes[cle]) resultat[mot] = textes[cle]
-    return resultat
-  } catch {
-    return {}
-  }
-}
-
-// Langue installée dans le jeu, en code court ; sans traduction, le jeu est en anglais
-function langueJeu () {
-  try {
-    const codes = { french: 'fr', german: 'de', spanish: 'es', portuguese: 'pt', italian: 'it' }
-    return codes[traduction().langue.split('_')[0]] || 'en'
-  } catch {
-    return 'en'
-  }
+  const colonne = COLONNES.indexOf(langueJeu())
+  if (colonne < 0) return {}
+  return Object.fromEntries(Object.entries(COMPLEMENTS).map(([mot, versions]) => [mot, versions[colonne]]))
 }
 
 module.exports = { nomsJeu, textesJeu, langueJeu }
