@@ -73,7 +73,7 @@ function envoyer (nom, relacher) {
   SendInput(1, [{ type: 1, u: { ki: { wVk: 0, wScan: code, dwFlags: drapeaux, time: 0, dwExtraInfo: 0 } } }], koffi.sizeof(INPUT))
 }
 
-async function taper (action, defaut, maintien) {
+async function taper (action, defaut, maintien, double) {
   const combinaison = lireTouche(action, defaut)
   if (!combinaison) return 'Aucune touche clavier'
   const noms = combinaison.split('+')
@@ -90,6 +90,12 @@ async function taper (action, defaut, maintien) {
   for (const n of touches) envoyer(n, false)
   await pause(maintien || 50)
   for (const n of [...touches].reverse()) envoyer(n, true)
+  if (double) {   // le jeu attend deux appuis rapprochés
+    await pause(80)
+    for (const n of touches) envoyer(n, false)
+    await pause(50)
+    for (const n of [...touches].reverse()) envoyer(n, true)
+  }
   if (modificateurs.length) await pause(40)
   for (const n of [...modificateurs].reverse()) envoyer(n, true)
   return 'touche ' + combinaison

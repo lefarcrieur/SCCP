@@ -94,6 +94,11 @@
   /* En modification, on déplace le bouton entier */
   #pages .combine.deplacable button, #pages .combine.choisie button { pointer-events: none }
 
+  /* Emplacements du bas, plus étroits : le nom prend la place, sans le rappel de la touche */
+  #scene .emplacement.bas .raccourci { display: none }
+  #scene .emplacement.bas .nom { min-width: 0; font-size: 15px; max-height: 52px }
+  #pages .combine .milieu .nom.tres { font-size: 13px; letter-spacing: 0 }
+
   #scene #retour { left: 560px; top: 112px; width: 820px; text-align: center; font-size: 18px; color: #aab2ba }
 
   #scene > #emotes { left: 164px; top: 14px; width: 2382px; height: 692px; z-index: 5;
@@ -136,6 +141,7 @@
 </div>
 
 <script src="../commun/langue.js"></script>
+<script src="../commun/familles.js"></script>
 <script>
   // Nom de page du jeu -> onglet
   const ONGLETS = { Player: 'On foot', Emotes: 'On foot', Ship: 'Flight', Flight: 'Flight',
@@ -189,17 +195,22 @@
   // Noms plus clairs que les abréviations du jeu (liste à compléter)
   const NOMS = { toggle_flashlight: 'Flashlight', pc_pit_inventory: 'Inventory', visor_wipe: 'Wipe Visor',
     mobiglas: 'MobiGlas', v_starmap: 'Starmap', v_lights: 'Lights', v_lights_on: 'Lights On',
-    v_lights_off: 'Lights Off', emote_attention: 'Attention', emote_atease: 'At Ease' }
+    v_lights_off: 'Lights Off', v_cooler_throttle_up: 'Cooler', emote_attention: 'Attention', emote_atease: 'At Ease' }
   // Emotes : nom complet tiré de l'identifiant (emote_thank_you -> Thank You)
   const estEmote = b => b.page === 'Emotes' || /^emote_/i.test(b.action)
   let nomsJeu = {}   // noms tirés de la traduction installée dans le jeu
-  const nomDe = b => nomsJeu[b.action] || nomOrigine(b)
+  // Le refroidissement n'a qu'un bouton, à − et + : son nom ne porte pas de signe
+  const nomDe = b => {
+    const nom = nomsJeu[b.action] || nomOrigine(b)
+    return Familles.ENERGIE[b.action]?.sansMilieu ? nom.replace(/\s*\+$/, '') : nom
+  }
   const nomOrigine = b => NOMS[b.action] || (/^emote_/i.test(b.action)
     ? b.action.slice(6).split('_').map(m => m.charAt(0).toUpperCase() + m.slice(1)).join(' ')
     : b.libelle.replace(/\\n/g, ' '))
   function styleDe (b) {
     const cle = (b.action + ' ' + nomOrigine(b)).toLowerCase()
-    return STYLES.find(s => s[0].test(cle)) || [null, 'screen', BLEU]
+    const style = STYLES.find(s => s[0].test(cle)) || [null, 'screen', BLEU]
+    return [style[0], style[1], Familles.couleur(b) || style[2]]
   }
   function ongletDe (b) {
     if (/salvage/i.test(b.action)) return 'Salvage'
@@ -288,28 +299,30 @@
   }
 
   let effacement
-  function annoncer (message) {
-    texte('retour', message)
+  // Seuls les échecs sont signalés : une commande partie efface le message précédent
+  function annoncer (titre, resultat) {
     clearTimeout(effacement)
+    if (resultat === 'OK' || resultat.startsWith('touche ')) return texte('retour', '')
+    texte('retour', titre + ' : ' + trMessage(resultat))
     effacement = setTimeout(() => texte('retour', ''), 4000)
   }
 
   // Les boutons d'énergie portent aussi − et + : appui bref, un cran ; appui long, minimum ou maximum
-  const ENERGIE = { v_power_toggle_weapons: 'weapons', v_power_toggle_shields: 'shields', v_power_toggle_thrusters: 'engine' }
   function boutonEnergie (b) {
-    const nom = nomDe(b)
+    const def = Familles.ENERGIE[b.action]
+    const nom = nomDe(b).replace(/\s*\+$/, '')
     const [, icone, couleur] = styleDe(b)
     const bloc = creer('div', '', 'emplacement combine')
     bloc.style.setProperty('--c', couleur)
     const milieu = creer('button', '', 'milieu')
-    milieu.append(dessin(icone), creer('span', nom, 'nom' + (nom.length > 9 ? ' long' : '')))
-    milieu.onpointerup = () => sccp.action(b.action).then(r => annoncer(nom + ' : ' + trMessage(r)))
+    milieu.append(dessin(icone), creer('span', nom, 'nom' + (nom.length > 12 ? ' tres long' : nom.length > 9 ? ' long' : '')))
+    if (!def.sansMilieu) milieu.onpointerup = () => sccp.action(b.action).then(r => annoncer(nom, r))
     const cran = (signe, appui, maintenu) => {
       const zone = creer('button', signe, 'cran')
-      const envoyer = (sens, mention) => sccp.action('v_engineering_assignment_' + ENERGIE[b.action] + '_' + sens)
-        .then(r => annoncer(nom + ' ' + mention + ' : ' + trMessage(r)))
+      const envoyer = (action, mention) => sccp.action(action).then(r => annoncer(nom + ' ' + mention, r))
       let minuterie = null
       let retour = null
+      let parti = true
       // Après un appui long : la zone affiche MAX ou MIN une seconde, puis redevient normale
       const montrer = mention => {
         clearTimeout(retour)
@@ -317,25 +330,32 @@
         zone.classList.add('atteint')
         retour = setTimeout(() => { zone.textContent = signe; zone.classList.remove('atteint') }, 1000)
       }
-      const annuler = () => { clearTimeout(minuterie); minuterie = null; zone.classList.remove('tenu') }
+      const annuler = () => { clearTimeout(minuterie); parti = true; zone.classList.remove('tenu') }
       zone.onpointerdown = () => {
         zone.classList.add('tenu')
-        minuterie = setTimeout(() => { annuler(); montrer(maintenu.toUpperCase()); envoyer(maintenu, maintenu.toUpperCase()) }, 500)
+        parti = false
+        if (def[maintenu]) {
+          minuterie = setTimeout(() => {
+            annuler()
+            montrer(maintenu.toUpperCase())
+            envoyer(def[maintenu], maintenu.toUpperCase())
+          }, 500)
+        }
       }
       zone.onpointerup = () => {
-        if (minuterie === null) return   // l'appui long est déjà parti
+        if (parti) return   // l'appui long est déjà parti
         annuler()
-        envoyer(appui, signe)
+        envoyer(def[appui], signe)
       }
       zone.onpointercancel = zone.onpointerleave = annuler
       return zone
     }
-    bloc.append(cran('−', 'decrease', 'min'), milieu, cran('+', 'increase', 'max'))
+    bloc.append(cran('−', 'moins', 'min'), milieu, cran('+', 'plus', 'max'))
     return bloc
   }
 
   function boutonAction (b) {
-    if (ENERGIE[b.action]) return boutonEnergie(b)
+    if (Familles.ENERGIE[b.action]) return boutonEnergie(b)
     const libelle = nomDe(b)
     const [, icone, couleur] = styleDe(b)
     const bouton = creer('button', '', 'emplacement' + (b.confirmer ? ' danger' : ''))
@@ -352,7 +372,7 @@
     bouton.onpointerup = () => {
       const pret = !b.confirmer || bouton.classList.contains('arme')
       annuler()
-      if (pret) sccp.action(b.action).then(r => annoncer(libelle + ' : ' + trMessage(r)))
+      if (pret) sccp.action(b.action).then(r => annoncer(libelle, r))
     }
     bouton.onpointercancel = annuler
     bouton.onpointerleave = annuler
@@ -432,7 +452,7 @@
     liste.slice(pageEmotes * 32, (pageEmotes + 1) * 32).forEach((e, i) => {
       bouton(30 + (i % 8) * 291, 108 + Math.floor(i / 8) * 118, 278, 104, nomDe(e), () => {
         panneauEmotes.hidden = true
-        sccp.action(e.action).then(r => annoncer(nomDe(e) + ' : ' + trMessage(r)))
+        sccp.action(e.action).then(r => annoncer(nomDe(e), r))
       }, 'emote')
     })
     if (!liste.length) bouton(30, 108, 700, 104, tr('Aucune emote trouvée dans la liste des commandes'), () => {}, '')

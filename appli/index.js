@@ -74,15 +74,14 @@ app.whenReady().then(() => {
   })
   ipcMain.handle('action', async (_, action) => {
     // − et + d'un bouton d'énergie : permis quand ce bouton est actif
-    const energie = action.match(/^v_engineering_assignment_(weapons|shields|engine)_/)?.[1]
-    const parent = energie && 'v_power_toggle_' + (energie === 'engine' ? 'thrusters' : energie)
+    const parent = require('../commun/familles').porteur(action)
     const bouton = lire().find(b => b.action === action) ||
-      require('./catalogue').catalogue().find(b => b.action === action &&
+      require('./catalogue').catalogue(true).find(b => b.action === action &&
         (action.startsWith('emote_') || lire().some(p => p.action === parent)))
     if (!bouton) return 'Bouton inactif'
     const api = await telemetrie.listerActions()
     if (bouton.touche !== undefined && !api?.has(action)) {
-      return clavier.taper(action, bouton.touche, bouton.maintien)
+      return clavier.taper(action, bouton.touche, bouton.maintien, bouton.double)
     }
     return telemetrie.declencher(action)
   })

@@ -3,15 +3,18 @@ const fs = require('fs')
 const path = require('path')
 const { nomsJeu, textesJeu } = require('../commun/noms-jeu')
 const journal = require('./journal-fichier')
+const familles = require('../commun/familles')
 const preferences = require('../commun/preferences')
 
 const lire = nom => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'commun', nom), 'utf8'))
 // Les listes livrées avec SCCP, avec par-dessus les choix du joueur
-function catalogue () {
+// tout : avec les commandes portées par les − et +, qui n'ont pas de bouton à elles
+function catalogue (tout) {
   const raccourcis = lire('raccourcis.json')
   const boutons = lire('boutons.json').filter(b => !raccourcis.some(r => r.action === b.action))
   const { actifs = {} } = preferences.lire('boutons.json')
-  return [...boutons, ...raccourcis].map(b => ({ ...b, actif: actifs[b.action] ?? b.actif }))
+  return [...boutons, ...raccourcis].filter(b => tout || !familles.integree(b.action))
+    .map(b => ({ ...b, actif: actifs[b.action] ?? b.actif }))
 }
 
 // Active ou désactive un bouton

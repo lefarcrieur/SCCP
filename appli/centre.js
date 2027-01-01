@@ -310,7 +310,7 @@
 
   // Boucliers : avant en haut, droite, arrière en bas, gauche
   const faces = [225, 315, 45, 135].map(depart => jauge(vol, depart, BLEU))
-  const nomsFaces = [[710, 133], [1230, 133], [1230, 608], [710, 608]]
+  const nomsFaces = [[745, 133], [1195, 133], [1195, 608], [745, 608]]
     .map(([x, y]) => texte(vol, x, y, '', 24, BLEU, 'middle'))
   fixe(texte(vol, 670, CY - 30, 'SPEED', 16, GRIS, 'middle', 4), 'Speed')
   const vitesse = texte(vol, 670, CY + 16, '—', 46, '#dfe5e8', 'middle')

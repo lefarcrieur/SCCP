@@ -1,0 +1,55 @@
+// Familles de commandes : chaque couleur dit à quoi sert le bouton.
+// Fichier partagé entre la fenêtre et le processus principal.
+(function () {
+  const ROUGE = '#f0625c', BLEU = '#5bbbe6', JAUNE = '#e8c34c', VERT = '#63d471'
+  const COULEURS = { vol: '#46d3c2', combat: ROUGE, defense: VERT, metiers: '#a98ff0', acces: '#f0904a',
+    communication: '#a9b1dd', navigation: '#8390ff', interface: '#c9d2da', personnage: '#d6ae7b' }
+
+  function famille (b) {
+    const a = b.action
+    if (/^v_power|engineering_assignment|cooler/.test(a)) return 'energie'
+    if (/shield|countermeasure/.test(a)) return 'defense'
+    // La carte et le chrono sont des écrans ; le saut et le mode quantiques, de la navigation
+    if (/starmap|stopwatch/.test(a)) return 'interface'
+    if (/quantum_mode|qdrive|jump_request|master_mode_set_nav/.test(a)) return 'navigation'
+    if (/mining|salvage|scan|ping|tractor|jettison|refuel|industrial|operator_mode_cycle/.test(a) && !a.startsWith('v_mfd')) return 'metiers'
+    if (/hail|atc|invit|party|foip|comms|chat|horn|social|notification/.test(a) && !a.startsWith('v_mfd')) return 'communication'
+    if (/door|portlock|_ports|eject|exit|seat|self_destruct|enter_remote|docking|dock_|ladder_enter/.test(a) && !/pitch_ladder/.test(a)) return 'acces'
+    if (b.page === 'Weapons' || /weapon|target|missile|turret|ads_|guns/.test(a)) return 'combat'
+    if (/mobiglas|mfd|view|hud|look|light_amplification|scoreboard|headtrack|hmd/.test(a)) return 'interface'
+    if (b.page === 'Player') return 'personnage'
+    return 'vol'
+  }
+
+  // null : la commande garde sa couleur d'origine (emotes)
+  function couleur (b) {
+    const a = b.action
+    if (b.page === 'Emotes' || /^emote_/i.test(a)) return null
+    if (/notification_accept/.test(a)) return VERT
+    if (/notification_decline/.test(a)) return ROUGE
+    const f = famille(b)
+    if (f !== 'energie') return COULEURS[f]
+    return /weapons/.test(a) ? ROUGE : /shields/.test(a) ? BLEU : JAUNE
+  }
+
+  // Boutons à − et + : la clé est le bouton affiché, le reste ce qu'envoient − et +
+  const assignation = cible => ({
+    moins: 'v_engineering_assignment_' + cible + '_decrease', plus: 'v_engineering_assignment_' + cible + '_increase',
+    min: 'v_engineering_assignment_' + cible + '_min', max: 'v_engineering_assignment_' + cible + '_max' })
+  const ENERGIE = {
+    v_power_toggle_weapons: assignation('weapons'),
+    v_power_toggle_shields: assignation('shields'),
+    v_power_toggle_thrusters: assignation('engine'),
+    v_power_toggle: { moins: 'v_power_throttle_down', plus: 'v_power_throttle_up', min: 'v_power_throttle_min', max: 'v_power_throttle_max' },
+    // Pas de marche-arrêt pour le refroidissement : le milieu ne fait rien
+    v_cooler_throttle_up: { moins: 'v_cooler_throttle_down', plus: 'v_cooler_throttle_up', sansMilieu: true }
+  }
+  const commandes = d => [d.moins, d.plus, d.min, d.max].filter(Boolean)
+  // Commandes portées par un − ou un + : elles n'ont plus de bouton à elles
+  const integree = action => !ENERGIE[action] && Object.values(ENERGIE).some(d => commandes(d).includes(action))
+  const porteur = action => Object.keys(ENERGIE).find(p => commandes(ENERGIE[p]).includes(action))
+
+  const tout = { famille, couleur, ENERGIE, integree, porteur }
+  if (typeof module !== 'undefined') module.exports = tout
+  else window.Familles = tout
+})()
