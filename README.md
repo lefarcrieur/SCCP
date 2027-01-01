@@ -11,6 +11,9 @@ Panneau de commandes gratuit pour Star Citizen : une application pour écran tac
 ### Ce que fait SCCP
 - envoie au jeu les commandes que vous touchez ou sur lesquelles vous appuyez ;
 - affiche l'état de votre personnage, de votre vaisseau et les fonctions actives ;
+- règle l'énergie (armes, boucliers, propulseurs, alimentation, refroidissement) avec des boutons − et + ;
+- donne une couleur à chaque famille de commandes et les classe par familles et sous-catégories dans les réglages ;
+- sur le Stream Deck, affiche aussi le lieu, l'environnement, les instruments de vol, le saut quantique et les alertes, avec de brèves animations ;
 - tient un journal de bord sur votre PC (application) ;
 - reprend les noms de commandes de la traduction installée dans le jeu, et vos raccourcis clavier.
 
@@ -48,6 +51,9 @@ Free control panel for Star Citizen: an application for a touch screen (Corsair 
 ### What SCCP does
 - sends the game the commands you tap or press;
 - shows the state of your character, your ship and active functions;
+- adjusts power (weapons, shields, thrusters, power supply, coolers) with − and + buttons;
+- gives each command family its own colour and sorts commands by family and subcategory in the settings;
+- on the Stream Deck, also shows location, environment, flight instruments, quantum travel and alerts, with short animations;
 - keeps a logbook on your PC (application);
 - uses the command names from the translation installed in the game, and your key bindings.
 
