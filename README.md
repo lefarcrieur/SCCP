@@ -28,6 +28,8 @@ Panneau de commandes gratuit pour Star Citizen : une application pour écran tac
 Ces fonctions ne sont pas encore disponibles et aucune date n'est prévue.
 
 ### Installation
+**[⬇ Télécharger SCCP](https://github.com/lefarcrieur/SCCP/releases/latest)**
+
 Voir le [guide d'installation](docs/GUIDE-INSTALLATION.md).
 
 ### Vos données
@@ -63,6 +65,8 @@ Free control panel for Star Citizen: an application for a touch screen (Corsair 
 These features are not available yet and no date is planned.
 
 ### Installation
+**[⬇ Download SCCP](https://github.com/lefarcrieur/SCCP/releases/latest)**
+
 See the [installation guide](docs/GUIDE-INSTALLATION.md#english).
 
 ### Your data
