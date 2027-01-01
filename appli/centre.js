@@ -405,23 +405,13 @@
     caser(suite, mots.slice(n).join(' '), largeur)
   }
 
-  // ----- Historique des contrats suivis depuis le lancement (rien n'est enregistré sur le disque) -----
-  const PAR_PAGE = 5
-  let historique = []
-  let actuel = null
-  let pageHistorique = 0
-  let onglet = 'sessions'
-
+  // ----- Journal de bord -----
   style.textContent += `
     #voir-historique { left: 164px; top: 14px; width: 1610px; height: 92px; background: none; border: 0; border-radius: 16px }
     #scene > #historique { left: 164px; top: 14px; width: 2382px; height: 692px; z-index: 5;
       background: #101215; border: 1.5px solid #353a41; border-radius: 16px }
     #historique button { position: absolute; border-radius: 4px 16px }
-    #historique span { position: absolute; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-    #historique .carte { left: 30px; width: 2322px; height: 100px; border: 1.5px solid #353a41; border-radius: 4px 18px;
-      background: linear-gradient(180deg, #1c1f24, #0e1013) }
-    #historique .carte.suivie { border-color: var(--accent);
-      box-shadow: inset 0 0 22px color-mix(in srgb, var(--accent) 20%, transparent) }`
+    #historique span { position: absolute; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }`
 
   const panneau = document.createElement('div')
   panneau.id = 'historique'
@@ -443,74 +433,22 @@
   }
   const bouton = (contenu, css, action) => { element(panneau, 'button', contenu, css).onclick = action }
 
-  // « Deliver 3/5 boxes » et « Deliver 4/5 boxes » sont le même objectif qui avance
-  const sansCompteur = t => t.replace(/\d+\s*\/\s*\d+/g, '')
-
-  function memoriser (c) {
-    const avant = actuel
-    actuel = null
-    if (c?.suivi && (c.titre || c.objectif)) {
-      actuel = [c.titre, c.donneur, c.fin].join('|')
-      const ancien = historique.find(h => h.cle === actuel)
-      const objectifs = (ancien?.objectifs || []).filter(o => !c.objectif || sansCompteur(o) !== sansCompteur(c.objectif))
-      if (c.objectif) objectifs.unshift(c.objectif)
-      const fiche = { cle: actuel, titre: c.titre, donneur: c.donneur, faits: c.faits, total: c.total, fin: c.fin,
-        objectifs: objectifs.slice(0, 4),
-        vu: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) }
-      // Le plus récemment suivi en haut, 20 contrats au maximum
-      historique = [fiche, ...historique.filter(h => h.cle !== actuel)].slice(0, 20)
-    }
-    if (!panneau.hidden && onglet === 'contrats' && (c?.suivi || avant)) dessinerHistorique()
-  }
-
   function dessinerHistorique () {
     panneau.replaceChildren()
     element(panneau, 'span', tr('Journal de bord'), 'left:30px;top:26px;font-size:30px;width:400px')
-    ;[['sessions', 'SESSIONS', 440], ['contrats', 'CONTRATS', 690]].forEach(([code, nom, x]) => {
-      const b = element(panneau, 'button', tr(nom), 'left:' + x + 'px;top:20px;width:230px;height:66px')
-      if (code === onglet) b.style.cssText += ';border-color:var(--accent);box-shadow:inset 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent)'
-      b.onclick = () => { onglet = code; dessinerHistorique() }
-    })
     bouton(tr('FERMER'), 'left:2170px;top:20px;width:180px;height:66px', () => { panneau.hidden = true })
-    if (onglet === 'sessions') return Journal.dessiner(panneau, dessinerHistorique)
-    element(panneau, 'span', tr('Depuis le lancement de SCCP. L’état affiché est le dernier connu.'),
-      'left:950px;top:40px;font-size:17px;width:970px;color:' + GRIS)
-    bouton(tr('EFFACER'), 'left:1950px;top:20px;width:200px;height:66px', () => {
-      historique = historique.filter(h => h.cle === actuel)
-      pageHistorique = 0
-      dessinerHistorique()
-    })
-    const pages = Math.max(1, Math.ceil(historique.length / PAR_PAGE))
-    pageHistorique = (pageHistorique + pages) % pages
-    if (!historique.length) {
-      element(panneau, 'span', tr('Aucun contrat suivi pour le moment.'), 'left:30px;top:130px;font-size:26px;color:' + GRIS)
-    }
-    historique.slice(pageHistorique * PAR_PAGE, (pageHistorique + 1) * PAR_PAGE).forEach((h, rang) => {
-      const carte = element(panneau, 'div', '', 'top:' + (102 + rang * 106) + 'px', 'carte' + (h.cle === actuel ? ' suivie' : ''))
-      element(carte, 'span', h.titre || enJeu('Contract'), 'left:24px;top:8px;width:1900px;font-size:26px')
-      element(carte, 'span', h.donneur || '', 'left:24px;top:42px;width:1900px;font-size:17px;color:' + GRIS)
-      element(carte, 'span', h.objectifs.join('   ·   '), 'left:24px;top:67px;width:1900px;font-size:19px')
-      element(carte, 'span', h.total ? h.faits + ' / ' + h.total + ' ' + enJeu('Objectives').toUpperCase() : '', 'right:24px;top:14px;font-size:22px')
-      element(carte, 'span', h.cle === actuel ? tr('SUIVI EN CE MOMENT') : tr('Vu à {h}', { h: h.vu }),
-        'right:24px;top:58px;font-size:17px;color:' + (h.cle === actuel ? 'var(--accent)' : GRIS))
-    })
-    if (pages > 1) {
-      bouton('◀', 'left:960px;top:636px;width:90px;height:48px', () => { pageHistorique--; dessinerHistorique() })
-      element(panneau, 'span', tr('Page {p} sur {n}', { p: pageHistorique + 1, n: pages }), 'left:1110px;top:646px;font-size:24px')
-      bouton('▶', 'left:1330px;top:636px;width:90px;height:48px', () => { pageHistorique++; dessinerHistorique() })
-    }
+    Journal.dessiner(panneau, dessinerHistorique)
   }
 
-  ouvrir.onclick = () => { pageHistorique = 0; onglet = 'sessions'; Journal.ouvert(); panneau.hidden = false; dessinerHistorique() }
+  ouvrir.onclick = () => { Journal.ouvert(); panneau.hidden = false; dessinerHistorique() }
   auLangue(() => { if (!panneau.hidden) dessinerHistorique() })
-  setInterval(() => { if (!panneau.hidden && onglet === 'sessions') dessinerHistorique() }, 10000)
-  // Toucher le menu de gauche referme l'historique
+  setInterval(() => { if (!panneau.hidden) dessinerHistorique() }, 10000)
+  // Toucher le menu de gauche referme le journal
   for (const id of ['onglets', 'ouvrir-reglages', 'quitter']) {
     document.getElementById(id).addEventListener('click', () => { panneau.hidden = true })
   }
 
   function contrat (c) {
-    memoriser(c)
     // La place libre s'arrête avant le chrono, ou avant la barre d'avancement
     const place = c?.fin ? 1020 : 1160
     ecrireObjectif(!c ? '—' : !c.suivi ? enJeu('No tracked contract') : c.objectif || c.titre || enJeu('Contract'), place)

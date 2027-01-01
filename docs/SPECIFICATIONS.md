@@ -37,7 +37,7 @@ Dépendances : `@grpc/grpc-js`, `@grpc/proto-loader`, `koffi` (appels Windows) ;
 - Onglets (à pied, vol, scan, minage, salvage…) avec changement automatique selon la situation ; disposition modifiable ; liste d'emotes.
 - Panneaux d'informations : personnage, lieu et environnement, portefeuille, vaisseau (vitesse, carburants, boucliers, coque, voyage quantique), contrat suivi.
 - Alertes visuelles réglables. Par défaut : santé, oxygène, faim, soif à 50 / 25 / 10 % ; carburant à 25 / 10 % ; coque et boucliers sous 70 / 30 %.
-- Journal de bord : sessions (durée, solde, contrats, lieux, vaisseaux, mises à terre et morts), 30 sessions de 300 lignes au plus ; nouvelle session après 30 minutes d'interruption ; désactivable et effaçable. L'onglet Contrats couvre le lancement en cours.
+- Journal de bord : sessions (durée, solde, contrats, lieux, vaisseaux, mises à terre et morts), 30 sessions de 300 lignes au plus ; nouvelle session après 30 minutes d'interruption ; désactivable et effaçable.
 - Interface : français, anglais, allemand, espagnol, portugais du Brésil, italien ; couleur d'accent au choix ; police Rajdhani.
 
 ## 6. Plugin Stream Deck
