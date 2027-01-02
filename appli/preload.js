@@ -15,9 +15,10 @@ contextBridge.exposeInMainWorld('sccp', {
   garderAlertes: reglages => ipcRenderer.invoke('alertes-garder', reglages),
   etatPlugin: () => ipcRenderer.invoke('etat-plugin'),
   installerPlugin: () => ipcRenderer.invoke('installer-plugin'),
+  installerIcones: langue => ipcRenderer.invoke('installer-icones', langue),
   surDonnees: fonction => ipcRenderer.on('donnees', (_, donnees) => fonction(donnees)),
   verifierMaj: () => ipcRenderer.invoke('maj-verifier'),
   telechargerMaj: () => ipcRenderer.invoke('maj-telecharger'),
   boutons: () => ipcRenderer.invoke('boutons'),
-  action: nom => ipcRenderer.invoke('action', nom)
+  action: (nom, choix) => ipcRenderer.invoke('action', nom, choix)
 })

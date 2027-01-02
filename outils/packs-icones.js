@@ -65,7 +65,7 @@ function zip (fichiers) {
 }
 
 async function fabriquer () {
-  const { touche, releve } = await module_('touche.mjs')
+  const { touche, releve, DESSINS } = await module_('touche.mjs')
   const { STYLES, NOMS, ICONES, BLEU, VIOLET } = await module_('apparence.mjs')
   const { tous } = await module_('textes.mjs')
   ICONES.oeil = '<path d="M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/>'
@@ -85,7 +85,7 @@ async function fabriquer () {
   const familles = commun('familles.js'), raccourcis = commun('raccourcis.json'), fr = commun('noms-fr.json')
   const en = require('./noms-en.json')
   const boutons = commun('boutons.json').filter(b => !raccourcis.some(r => r.action === b.action))
-  const commandes = [...new Map([...boutons, ...raccourcis].map(b => [b.action, b])).values()]
+  const commandes = [...new Map([...boutons, ...raccourcis, ...commun('console.json')].map(b => [b.action, b])).values()]
   const emote = b => b.page === 'Emotes' || /^emote_/i.test(b.action)
   const origine = b => NOMS[b.action] || (/^emote_/i.test(b.action)
     ? b.action.slice(6).split('_').map(m => m[0].toUpperCase() + m.slice(1)).join(' ')
@@ -122,7 +122,7 @@ async function fabriquer () {
       const [icone, couleur] = emote(b)
         ? ['screen', VIOLET]
         : [(STYLES.find(s => s[0].test(cle)) || [0, 'screen', BLEU])[1], familles.couleur(b)]
-      return { b, nom, icone, couleur, famille: FAMILLES[familles.groupe(b)][rang] }
+      return { b, nom, icone: DESSINS[b.action] ? 'cmd:' + b.action : icone, couleur, famille: FAMILLES[familles.groupe(b)][rang] }
     }).sort((a, z) => a.famille.localeCompare(z.famille) || a.nom.localeCompare(z.nom))
     for (const { b, nom, icone, couleur, famille } of triees) {
       for (const allume of [false, true]) {

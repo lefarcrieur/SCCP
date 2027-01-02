@@ -97,6 +97,7 @@
       Object.assign(titre.style, { top: '10px', fontSize: '19px', whiteSpace: 'normal', lineHeight: '1.15', maxHeight: '44px' })
     }
     ligne(tr(b.actif ? '✓ Affiché' : 'Masqué'), 62, 18, b.actif ? '#5fd68a' : '#6c737b')
+    if (b.console) ligne('Console', 92, 15, '#8b9199')
     if (b.touche !== undefined) {
       const combinaison = reelles[b.action] ?? b.touche
       ligne(combinaison ? tr('Clavier : {t}', { t: touches(combinaison) }) : tr('Clavier : aucune touche'), 92, 15, '#8b9199')
@@ -412,7 +413,16 @@
     ecrire(330, 320, tr('Le logiciel Stream Deck (7.1 ou plus récent) s’ouvre et te demande de confirmer.'), 22)
     ecrire(330, 362, tr('Pour le réinstaller, désinstalle-le d’abord dans le logiciel Stream Deck.'), 22)
     ecrire(330, 404, tr('Pour le retirer, passe par le logiciel Stream Deck.'), 22)
-    if (retourPlugin) ecrire(330, 480, tr(retourPlugin), 24, 'var(--accent)')
+    for (const [x, langue, nom] of [[330, 'FR', 'Icônes en français'], [650, 'EN', 'Icônes en anglais']]) {
+      touche(x, 450, 300, 80, tr(nom), async () => {
+        const resultat = await sccp.installerIcones(langue)
+        retourPlugin = { ok: 'Confirme maintenant dans le logiciel Stream Deck.',
+          absent: 'Fichier des icônes introuvable.',
+          echec: 'Impossible d’ouvrir le fichier. Le logiciel Stream Deck est-il installé ?' }[resultat]
+        dessiner()
+      }, 'ici', 24)
+    }
+    if (retourPlugin) ecrire(330, 565, tr(retourPlugin), 24, 'var(--accent)')
     ecrire(330, 640, tr('Projet non officiel et indépendant, ni approuvé ni soutenu par RSI ou Cloud Imperium Games.'), 18, '#8b9199')
   }
 

@@ -67,18 +67,20 @@ app.whenReady().then(() => {
   ipcMain.handle('boutons', async () => {
     const api = await telemetrie.listerActions()
     return lire().map(b => {
-      if (api?.has(b.action)) return b
+      if (b.console || api?.has(b.action)) return b
       if (b.touche !== undefined) return { ...b, combinaison: clavier.lireTouche(b.action, b.touche) }
       return { ...b, absent: !!api }
     })
   })
-  ipcMain.handle('action', async (_, action) => {
+  ipcMain.handle('action', async (_, action, choix) => {
     // − et + d'un bouton d'énergie : permis quand ce bouton est actif
     const parent = require('../commun/familles').porteur(action)
     const bouton = lire().find(b => b.action === action) ||
       require('./catalogue').catalogue(true).find(b => b.action === action &&
         (action.startsWith('emote_') || lire().some(p => p.action === parent)))
     if (!bouton) return 'Bouton inactif'
+    // Le texte envoyé vient toujours de console.json ; la fenêtre ne choisit que les deux numéros
+    if (bouton.console) return clavier.executerConsole(bouton.console, choix?.a, choix?.b)
     const api = await telemetrie.listerActions()
     if (bouton.touche !== undefined && !api?.has(action)) {
       return clavier.taper(action, bouton.touche, bouton.maintien, bouton.double)
@@ -95,6 +97,17 @@ app.whenReady().then(() => {
   require('./catalogue').brancher(ipcMain)
   require('./maj')(() => win)
   // Ouvre le fichier du plugin : le logiciel Stream Deck se charge de l'installation
+  const packIcones = (langue = app.getLocale().startsWith('fr') ? 'FR' : 'EN') => {
+    return path.join(app.isPackaged ? process.resourcesPath : path.join(__dirname, '..'), 'icones', 'SCCP-' + langue + '.streamDeckIconPack')
+  }
+  // Le pack d'icônes seul, même quand le plugin est déjà installé
+  ipcMain.handle('installer-icones', async (e, choix) => {
+    const pack = packIcones(choix === 'FR' ? 'FR' : 'EN')
+    if (!require('fs').existsSync(pack)) return 'absent'
+    win.setAlwaysOnTop(false)
+    setTimeout(() => { if (!win.isDestroyed()) win.setAlwaysOnTop(true, 'screen-saver') }, 60000)
+    return await shell.openPath(pack) ? 'echec' : 'ok'
+  })
   ipcMain.handle('installer-plugin', async () => {
     const dossier = app.isPackaged ? process.resourcesPath : path.join(__dirname, '..', 'dist')
     const fichier = path.join(dossier, 'plugin', 'fr.lefarcrieur.sccp.streamDeckPlugin')
@@ -102,7 +115,11 @@ app.whenReady().then(() => {
     // SCCP laisse passer la fenêtre de confirmation de Stream Deck devant lui pendant une minute
     win.setAlwaysOnTop(false)
     setTimeout(() => { if (!win.isDestroyed()) win.setAlwaysOnTop(true, 'screen-saver') }, 60000)
-    return await shell.openPath(fichier) ? 'echec' : 'ok'
+    if (await shell.openPath(fichier)) return 'echec'
+    // Puis le pack d'icônes, dans la langue de Windows (français, sinon anglais)
+    const pack = packIcones()
+    if (require('fs').existsSync(pack)) setTimeout(() => shell.openPath(pack), 4000)
+    return 'ok'
   })
   // Plugin absent, à jour ou plus ancien que celui fourni avec SCCP (lecture seule)
   ipcMain.handle('etat-plugin', () => {

@@ -10,6 +10,7 @@ Panneau de commandes gratuit pour Star Citizen : une application pour écran tac
 
 ### Ce que fait SCCP
 - envoie au jeu les commandes que vous touchez ou sur lesquelles vous appuyez ;
+- propose, en option, des boutons pour des commandes console (affichage des infos, performances, joysticks) ;
 - affiche l'état de votre personnage, de votre vaisseau et les fonctions actives ;
 - règle l'énergie (armes, boucliers, propulseurs, alimentation, refroidissement) avec des boutons − et + ;
 - donne une couleur à chaque famille de commandes et les classe par familles et sous-catégories dans les réglages ;
@@ -48,7 +49,7 @@ Ces fonctions ne sont pas encore disponibles et aucune date n'est prévue.
 
 Voir le [guide d'installation](docs/GUIDE-INSTALLATION.md).
 
-Des **packs d'icônes** Stream Deck (français et anglais) sont aussi proposés sur la page de téléchargement, en option.
+Des **packs d'icônes** Stream Deck (français et anglais) sont proposés en option : ils s'installent avec SCCP ou depuis la page de téléchargement.
 
 ### Vos données
 SCCP lit les fichiers du jeu sans les modifier. La télémétrie, les réglages et le journal de bord restent sur votre PC. Aucune donnée n'est envoyée sur Internet. Au démarrage, SCCP demande seulement à GitHub le numéro de la dernière version (GitHub voit alors votre adresse IP) ; vous pouvez désactiver cette vérification dans Réglages → À propos.
@@ -65,6 +66,7 @@ Free control panel for Star Citizen: an application for a touch screen (Corsair 
 
 ### What SCCP does
 - sends the game the commands you tap or press;
+- offers optional buttons for console commands (info display, performance, joysticks);
 - shows the state of your character, your ship and active functions;
 - adjusts power (weapons, shields, thrusters, power supply, coolers) with − and + buttons;
 - gives each command family its own colour and sorts commands by family and subcategory in the settings;
@@ -103,7 +105,7 @@ These features are not available yet and no date is planned.
 
 See the [installation guide](docs/GUIDE-INSTALLATION.md#english).
 
-Optional Stream Deck **icon packs** (English and French) are also available on the download page.
+Optional Stream Deck **icon packs** (English and French) are available: install them with SCCP or from the download page.
 
 ### Your data
 SCCP reads game files without modifying them. Telemetry, settings and logbook stay on your PC. No data is sent over the Internet. At startup, SCCP only asks GitHub for the latest version number (GitHub then sees your IP address); you can turn this check off in Settings → About.

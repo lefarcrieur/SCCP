@@ -14,29 +14,36 @@
   ; Le logiciel Stream Deck ouvre le fichier et demande lui-même confirmation
   Function InstallerPlugin
     ${StdUtils.ExecShellAsUser} $0 "$INSTDIR\resources\plugin\fr.lefarcrieur.sccp.streamDeckPlugin" "open" ""
+    ; Puis le pack d'icônes, en français sur un Windows français, sinon en anglais
+    Sleep 4000
+    ${If} $LANGUAGE == 1036
+      ${StdUtils.ExecShellAsUser} $0 "$INSTDIR\resources\icones\SCCP-FR.streamDeckIconPack" "open" ""
+    ${Else}
+      ${StdUtils.ExecShellAsUser} $0 "$INSTDIR\resources\icones\SCCP-EN.streamDeckIconPack" "open" ""
+    ${EndIf}
   FunctionEnd
 
   ; Texte de la case dans la langue de Windows
   Function TexteCasePlugin
     ${Switch} $LANGUAGE
       ${Case} 1036
-        StrCpy $TexteDeck "Installer aussi le plugin Stream Deck"
+        StrCpy $TexteDeck "Installer aussi le plugin Stream Deck et les icônes"
         ${Break}
       ${Case} 1031
-        StrCpy $TexteDeck "Auch das Stream-Deck-Plugin installieren"
+        StrCpy $TexteDeck "Auch Stream-Deck-Plugin und Symbole installieren"
         ${Break}
       ${Case} 1034
       ${Case} 3082
-        StrCpy $TexteDeck "Instalar también el plugin de Stream Deck"
+        StrCpy $TexteDeck "Instalar también el plugin y los iconos de Stream Deck"
         ${Break}
       ${Case} 1046
-        StrCpy $TexteDeck "Instalar também o plugin do Stream Deck"
+        StrCpy $TexteDeck "Instalar também o plugin e os ícones do Stream Deck"
         ${Break}
       ${Case} 1040
-        StrCpy $TexteDeck "Installa anche il plugin Stream Deck"
+        StrCpy $TexteDeck "Installa anche plugin e icone Stream Deck"
         ${Break}
       ${Default}
-        StrCpy $TexteDeck "Also install the Stream Deck plugin"
+        StrCpy $TexteDeck "Also install the Stream Deck plugin and icons"
     ${EndSwitch}
   FunctionEnd
 

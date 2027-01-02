@@ -13,7 +13,7 @@ function catalogue (tout) {
   const raccourcis = lire('raccourcis.json')
   const boutons = lire('boutons.json').filter(b => !raccourcis.some(r => r.action === b.action))
   const { actifs = {} } = preferences.lire('boutons.json')
-  return [...boutons, ...raccourcis].filter(b => tout || !familles.integree(b.action))
+  return [...boutons, ...raccourcis, ...lire('console.json')].filter(b => tout || !familles.integree(b.action))
     .map(b => ({ ...b, actif: actifs[b.action] ?? b.actif }))
 }
 

@@ -7,6 +7,7 @@
 
   function famille (b) {
     const a = b.action
+    if (/^console_/.test(a)) return 'interface'
     if (/^v_power|engineering_assignment|cooler/.test(a)) return 'energie'
     if (/shield|countermeasure/.test(a)) return 'defense'
     // La carte et le chrono sont des écrans ; le saut et le mode quantiques, de la navigation
@@ -15,6 +16,8 @@
     if (/mining|salvage|scan|ping|tractor|jettison|refuel|industrial|operator_mode_cycle/.test(a) && !a.startsWith('v_mfd')) return 'metiers'
     if (/hail|atc|invit|party|foip|comms|chat|horn|social|notification/.test(a) && !a.startsWith('v_mfd')) return 'communication'
     if (/door|portlock|_ports|eject|exit|seat|self_destruct|enter_remote|docking|dock_|ladder_enter/.test(a) && !/pitch_ladder/.test(a)) return 'acces'
+    // Caméra libre : « target » y désigne le point visé par la caméra, pas une cible de combat
+    if (a.startsWith('view_')) return 'interface'
     if (b.page === 'Weapons' || /weapon|target|missile|turret|ads_|guns/.test(a)) return 'combat'
     if (/mobiglas|mfd|view|hud|look|light_amplification|scoreboard|headtrack|hmd/.test(a)) return 'interface'
     if (b.page === 'Player') return 'personnage'
@@ -65,7 +68,7 @@
     ['personnage', 'Personnage', 'helmet', COULEURS.personnage, [['Corps à corps', /melee|takedown|unarmed|attack|throw/],
       ['Équipement', /pit|qs_|select_|reload|ammo|holster|drop|inspect|customize|equip|attach|helmet|visor|flashlight|consume|port_|lowered|scope/],
       ['Déplacement', /move|gp_|jump|crouch|prone|sprint|walk|lean|ledge|eva_|zgt_|speed/]]],
-    ['interface', 'Interface', 'screen', COULEURS.interface, [['Écrans MFD', /mfd/], ['Caméra, vues', /view|look|spectate/], ['Casque VR', /hmd|headtrack/]]],
+    ['interface', 'Interface', 'screen', COULEURS.interface, [['Console', /^console_/], ['Écrans MFD', /mfd/], ['Caméra, vues', /view|look|spectate/], ['Casque VR', /hmd|headtrack/]]],
     ['communication', 'Radio, social', 'ammo', COULEURS.communication, []],
     ['emotes', 'Emotes', 'screen', '#ab97ee', []]
   ]

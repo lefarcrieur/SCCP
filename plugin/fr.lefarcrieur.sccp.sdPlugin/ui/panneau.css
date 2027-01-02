@@ -6,3 +6,4 @@ select[size] { background: #252525; }
 optgroup { color: #8fa0ad; }
 option { color: #eee; padding: 2px 4px; }
 p { margin: 10px 0 0 100px; color: #999; line-height: 1.5; }
+.r[hidden] { display: none; }

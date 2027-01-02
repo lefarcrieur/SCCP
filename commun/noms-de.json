@@ -570,7 +570,7 @@
 "ship_recall": "Letztes Fahrzeug rufen",
 "pl_hud_open_scoreboard": "Punktestand",
 "dismiss_corpse_marker": "Leichenmarker entfernen",
-"consume": "Feuern",
+"consume": "Benutzen",
 "port_modification_select": "Ports ändern",
 "force_respawn": "Respawn erzwingen",
 "prone_rollleft": "Nach links rollen (liegend)",
@@ -715,5 +715,15 @@
 "view_fov_out": "Sichtfeld −",
 "view_fstop_in": "Schärfentiefe +",
 "view_fstop_out": "Schärfentiefe −",
-"view_restore_defaults": "Ansicht zurücksetzen"
+"view_restore_defaults": "Ansicht zurücksetzen",
+"console_info_0": "Bildschirminfo aus",
+"console_info_1": "Bildschirminfo 1",
+"console_info_2": "Bildschirminfo 2",
+"console_info_3": "Bildschirminfo 3",
+"console_info_4": "Bildschirminfo 4",
+"console_session_on": "Session-QR an",
+"console_session_off": "Session-QR aus",
+"console_graph_on": "Leistungsgrafik an",
+"console_graph_off": "Leistungsgrafik aus",
+"console_joysticks": "Joysticks tauschen"
 }

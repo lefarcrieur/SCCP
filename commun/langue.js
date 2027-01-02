@@ -4,6 +4,9 @@ const LANGUES = { fr: 'Français', en: 'English', de: 'Deutsch', es: 'Español',
 const COLONNES = ['en', 'de', 'es', 'pt', 'it']
 // Une ligne par texte : français, puis les traductions dans l'ordre de COLONNES
 const TEXTES = [
+  ["Console", "Console", "Konsole", "Consola", "Console", "Console"],
+  ["Inverser joysticks", "Swap joysticks", "Joysticks tauschen", "Intercambiar joysticks", "Trocar joysticks", "Scambia joystick"],
+  ["Touche les deux joysticks à échanger", "Tap the two joysticks to swap", "Tippe die zwei Joysticks zum Tauschen an", "Toca los dos joysticks que quieres intercambiar", "Toque nos dois joysticks a trocar", "Tocca i due joystick da scambiare"],
   ["Vol", "Flight", "Flug", "Vuelo", "Voo", "Volo"],
   ["Navigation", "Navigation", "Navigation", "Navegación", "Navegação", "Navigazione"],
   ["Combat", "Combat", "Kampf", "Combate", "Combate", "Combattimento"],
@@ -48,6 +51,9 @@ const TEXTES = [
   ["Le logiciel Stream Deck (7.1 ou plus récent) s’ouvre et te demande de confirmer.", "The Stream Deck software (7.1 or later) opens and asks you to confirm.", "Die Stream-Deck-Software (ab 7.1) öffnet sich und fragt nach Bestätigung.", "El programa Stream Deck (7.1 o posterior) se abre y te pide confirmar.", "O programa Stream Deck (7.1 ou mais recente) abre e pede sua confirmação.", "Il software Stream Deck (7.1 o successivo) si apre e chiede conferma."],
   ["Pour le réinstaller, désinstalle-le d’abord dans le logiciel Stream Deck.", "To reinstall it, first uninstall it in the Stream Deck software.", "Zum Neuinstallieren erst in der Stream-Deck-Software deinstallieren.", "Para reinstalarlo, desinstálalo antes en el programa Stream Deck.", "Para reinstalar, desinstale-o antes no programa Stream Deck.", "Per reinstallarlo, disinstallalo prima nel software Stream Deck."],
   ["Mettre à jour le plugin", "Update the plugin", "Plugin aktualisieren", "Actualizar el plugin", "Atualizar o plugin", "Aggiorna il plugin"],
+  ["Icônes en français", "French icons", "Französische Symbole", "Iconos en francés", "Ícones em francês", "Icone in francese"],
+  ["Icônes en anglais", "English icons", "Englische Symbole", "Iconos en inglés", "Ícones em inglês", "Icone in inglese"],
+  ["Fichier des icônes introuvable.", "Icon file not found.", "Symboldatei nicht gefunden.", "No se encuentra el archivo de iconos.", "Arquivo de ícones não encontrado.", "File delle icone non trovato."],
   ["Le plugin est déjà installé.", "The plugin is already installed.", "Das Plugin ist bereits installiert.", "El plugin ya está instalado.", "O plugin já está instalado.", "Il plugin è già installato."],
   ["Pour le retirer, passe par le logiciel Stream Deck.", "To remove it, use the Stream Deck software.", "Zum Entfernen nutze die Stream-Deck-Software.", "Para quitarlo, usa el programa Stream Deck.", "Para removê-lo, use o programa Stream Deck.", "Per rimuoverlo, usa il software Stream Deck."],
   ["CONTRAT", "CONTRACT", "AUFTRAG", "CONTRATO", "CONTRATO", "CONTRATTO"],

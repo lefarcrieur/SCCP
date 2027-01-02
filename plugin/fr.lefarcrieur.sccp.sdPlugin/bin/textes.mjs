@@ -6,6 +6,7 @@ const TEXTES = {
   horsLigne: ['HORS LIGNE', 'OFFLINE', 'OFFLINE', 'SIN CONEXIÓN', 'OFF-LINE', 'OFFLINE'],
   choisir: ['Choisir', 'Choose', 'Wählen', 'Elegir', 'Escolher', 'Scegli'],
   maintenir: ['MAINTENIR', 'HOLD', 'HALTEN', 'MANTENER', 'SEGURE', 'TIENI'],
+  joysticks: ['Joysticks à échanger', 'Joysticks to swap', 'Zu tauschende Joysticks', 'Joysticks a intercambiar', 'Joysticks a trocar', 'Joystick da scambiare'],
   nonAssigne: ['non assigné', 'unassigned', 'nicht belegt', 'sin asignar', 'não atribuído', 'non assegnato'],
   'On foot': ['À pied', 'On foot', 'Zu Fuß', 'A pie', 'A pé', 'A piedi'],
   Flight: ['Vol', 'Flight', 'Flug', 'Vuelo', 'Voo', 'Volo'],

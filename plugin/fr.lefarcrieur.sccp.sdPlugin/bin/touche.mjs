@@ -3,6 +3,12 @@
 import { readFileSync } from 'node:fs'
 import opentype from 'opentype.js'
 import { ICONES } from './apparence.mjs'
+import { createRequire } from 'node:module'
+import { existsSync } from 'node:fs'
+
+// Dessins des commandes : la copie du plugin, ou à défaut le dossier commun du projet
+const dessinsPlugin = new URL('../commun/icones.js', import.meta.url)
+export const DESSINS = createRequire(import.meta.url)(existsSync(dessinsPlugin) ? '../commun/icones.js' : '../../../commun/icones.js')
 
 const { parse } = opentype
 
@@ -77,18 +83,26 @@ const plein = couleur => `<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="
 <rect x="10" y="10" width="124" height="124" rx="16" fill="url(#f)"/>
 <rect x="30" y="10" width="84" height="2.5" rx="1" fill="#ffffff" fill-opacity="0.75"/>`
 
-export function touche ({ libelle, icone, couleur, pied = '', allume, arme, horsLigne }) {
+export function touche ({ libelle, icone, couleur, pied = '', allume, arme, horsLigne, valeurs }) {
   const teinte = horsLigne ? '#5c646c' : couleur
   const corps = arme ? fond('#ffbbbb', '#cc3333', '#8f2020', 1, 1)
     : allume ? plein(teinte)
       : fond(teinte, teinte, teinte, 0.22, 0.07, horsLigne ? 0.25 : 0.7)
   const { lignes, taille } = couper(libelle)
   const serre = lignes.length > 2
+  const encre = arme ? '#ffffff' : allume ? SOMBRE : teinte
+  const commande = icone.startsWith('cmd:')
+  // Dans les pastilles, FOND reprend la couleur du bouton
+  const motif = commande
+    ? DESSINS[icone.slice(4)].replace('{a}', valeurs?.[0]).replace('{b}', valeurs?.[1]).replaceAll('FOND', arme ? '#cc3333' : allume ? teinte : '#14171b')
+    : ICONES[icone]
   const trait = (epaisseur, opacite) =>
-    `<g transform="${serre ? 'translate(54 13) scale(1.5)' : 'translate(46 18) scale(2.15)'}" fill="none" stroke="${arme ? '#ffffff' : allume ? SOMBRE : teinte}" stroke-width="${epaisseur}" stroke-opacity="${opacite}" stroke-linecap="round" stroke-linejoin="round">${ICONES[icone]}</g>`
+    `<g transform="${serre ? 'translate(54 13) scale(1.5)' : 'translate(46 18) scale(2.15)'}" fill="none" color="${encre}" stroke="${encre}" stroke-width="${epaisseur}" stroke-opacity="${opacite}" stroke-linecap="round" stroke-linejoin="round">${motif}</g>`
   const depart = pied ? (serre ? 108 : 101) : 112
   const interligne = taille - 2
-  return image(corps + (allume && !arme ? trait(1.9, 1) : trait(4, 0.18) + trait(1.6, 1)) +
+  // Les dessins de commande ont des aplats : pas de halo, qui les doublerait
+  const motifs = commande ? trait(allume && !arme ? 1.9 : 1.7, 1) : allume && !arme ? trait(1.9, 1) : trait(4, 0.18) + trait(1.6, 1)
+  return image(corps + motifs +
     lignes.map((l, i) => texte(l, depart - (lignes.length - 1 - i) * interligne, taille, allume && !arme ? SOMBRE : horsLigne ? '#8b9199' : '#eef2f5')).join('') +
     (pied ? texte(pied, 129, 16, horsLigne ? '#f0826c' : arme ? '#ffe4e4' : allume ? SOMBRE : '#aab4b9', DEMI) : ''))
 }

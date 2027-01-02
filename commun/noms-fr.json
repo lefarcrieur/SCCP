@@ -570,7 +570,7 @@
 "ship_recall": "Rappeler dernier véhicule",
 "pl_hud_open_scoreboard": "Tableau des scores",
 "dismiss_corpse_marker": "Supprimer le marqueur de corps",
-"consume": "Tirer",
+"consume": "Utiliser",
 "port_modification_select": "Modifier emports",
 "force_respawn": "Réapparaître",
 "prone_rollleft": "Rouler à gauche (allongé)",
@@ -715,5 +715,15 @@
 "view_fov_out": "Champ de vision −",
 "view_fstop_in": "Profondeur de champ +",
 "view_fstop_out": "Profondeur de champ −",
-"view_restore_defaults": "Réinitialiser vue"
+"view_restore_defaults": "Réinitialiser vue",
+"console_info_0": "Infos écran off",
+"console_info_1": "Infos écran 1",
+"console_info_2": "Infos écran 2",
+"console_info_3": "Infos écran 3",
+"console_info_4": "Infos écran 4",
+"console_session_on": "QR session on",
+"console_session_off": "QR session off",
+"console_graph_on": "Graphique perf. on",
+"console_graph_off": "Graphique perf. off",
+"console_joysticks": "Inverser joysticks"
 }

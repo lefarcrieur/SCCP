@@ -72,14 +72,34 @@ function dessiner () {
   if (el('recherche')) el('recherche').placeholder = t.mot
   el('langue')?.replaceChildren(...Object.entries(listes.langues).map(([code, nom]) => new Option(nom, code, false, code === langue)))
   remplir()
+  montrerJoysticks()
+}
+
+// Le bouton d'inversion demande les deux numéros à échanger
+function montrerJoysticks () {
+  if (!el('joysticks')) return
+  el('joysticks').hidden = reglage.commande !== 'console_joysticks'
+  for (const [id, defaut] of [['j1', 1], ['j2', 2]]) {
+    const choisi = Number(reglage[id] || defaut)
+    el(id).replaceChildren(...[1, 2, 3, 4, 5, 6, 7, 8].map(n => new Option(n, n, false, n === choisi)))
+  }
 }
 
 // Les commandes suivent la langue du jeu, les informations celle choisie ici
 langue = type === 'commande' ? listes?.langueCommandes : listes?.langue
 if (listes) {
   el('choix').onchange = () => {
-    reglage = { [cle]: el('choix').value }
+    reglage = { ...reglage, [cle]: el('choix').value }
     envoyer({ event: 'setSettings', context: moi, payload: reglage })
+    montrerJoysticks()
+  }
+  for (const id of ['j1', 'j2']) {
+    if (el(id)) {
+      el(id).onchange = () => {
+        reglage = { ...reglage, [id]: Number(el(id).value) }
+        envoyer({ event: 'setSettings', context: moi, payload: reglage })
+      }
+    }
   }
   if (el('langue')) el('langue').onchange = () => {
     langue = el('langue').value

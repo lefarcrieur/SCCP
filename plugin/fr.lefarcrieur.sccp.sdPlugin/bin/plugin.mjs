@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { writeFileSync, renameSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { streamDeck, SingletonAction } from '@elgato/streamdeck'
-import { touche, information, releve, onde } from './touche.mjs'
+import { touche, information, releve, onde, DESSINS } from './touche.mjs'
 import { ONGLETS, STYLES, NOMS, BLEU, VIOLET } from './apparence.mjs'
 import { LANGUES, texte, tous } from './textes.mjs'
 
@@ -17,7 +17,8 @@ const familles = require('../commun/familles.js')
 // La liste complète des commandes, construite comme dans l'application
 const raccourcis = require('../commun/raccourcis.json')
 const boutons = require('../commun/boutons.json').filter(b => !raccourcis.some(r => r.action === b.action))
-const COMMANDES = new Map([...boutons, ...raccourcis].map(b => [b.action, b]))
+const console_ = require('../commun/console.json')
+const COMMANDES = new Map([...boutons, ...raccourcis, ...console_].map(b => [b.action, b]))
 
 let connecte = false
 let allumes = []
@@ -36,10 +37,11 @@ const nomOrigine = b => NOMS[b.action] || (/^emote_/i.test(b.action)
 const nomDe = b => noms[b.action] || nomOrigine(b)
 function styleDe (b) {
   const cle = (b.action + ' ' + nomOrigine(b)).toLowerCase()
-  if (estEmote(b)) return [null, 'screen', VIOLET]
-  // L'icône vient du nom, la couleur de la famille, comme dans SCCP
+  const dessin = DESSINS[b.action] && 'cmd:' + b.action
+  if (estEmote(b)) return [null, dessin || 'screen', VIOLET]
+  // Chaque commande a son dessin ; la couleur reste celle de sa famille, comme dans SCCP
   const style = STYLES.find(s => s[0].test(cle)) || [null, 'screen', BLEU]
-  return [style[0], style[1], familles.couleur(b)]
+  return [style[0], dessin || style[1], familles.couleur(b)]
 }
 function categorieDe (b) {
   if (estEmote(b)) return 'Emotes'
@@ -48,6 +50,8 @@ function categorieDe (b) {
   return ONGLETS[b.page] || 'Autres'
 }
 const auClavier = b => b.touche !== undefined && !api?.has(b.action)
+// Les deux joysticks réglés sur la touche (1 et 2 par défaut)
+const joysticks = reglage => [Number(reglage.j1 || 1), Number(reglage.j2 || 2)]
 function raccourciDe (b) {
   const combinaison = clavier.lireTouche(b.action, b.touche)
   if (!combinaison) return texte('nonAssigne', langueCommandes)
@@ -215,7 +219,10 @@ function imageCommande (t) {
   if (connecte && t.allumee !== undefined && t.commande === b.action && t.allumee !== allume) animer(t)
   t.allumee = connecte ? allume : undefined
   t.commande = b.action
-  const dessin = touche({ libelle: nomDe(b), icone, couleur, pied, arme: t.arme, allume, horsLigne })
+  const regle = b.action === 'console_joysticks'
+  const valeurs = regle ? joysticks(t.reglage) : null
+  const dessin = touche({ libelle: regle ? `Joysticks ${valeurs.join(' / ')}` : nomDe(b),
+    icone: regle ? 'cmd:console_joysticks_regle' : icone, valeurs, couleur, pied, arme: t.arme, allume, horsLigne })
   return t.animation ? onde(dessin, t.pas) : dessin
 }
 
@@ -247,7 +254,7 @@ function ecrireListes () {
   try {
     const commandes = [...COMMANDES.values()].map(b => ({
       id: b.action, nom: nomDe(b), categorie: categorieDe(b),
-      clavier: auClavier(b) ? (clavier.lireTouche(b.action, b.touche) ? raccourciDe(b) : '') : null
+      clavier: b.console ? 'Console' : auClavier(b) ? (clavier.lireTouche(b.action, b.touche) ? raccourciDe(b) : '') : null
     }))
     const contenu = { langue, langueCommandes, langues: LANGUES, textes: Object.fromEntries(Object.keys(LANGUES).map(l => [l, tous(l)])), commandes }
     writeFileSync(LISTES + '.tmp', 'window.LISTES = ' + JSON.stringify(contenu))
@@ -313,9 +320,11 @@ class Touche extends SingletonAction {
 
   async envoyer (action, b) {
     api = await telemetrie.listerActions()
-    const resultat = auClavier(b)
-      ? await clavier.taper(b.action, b.touche, b.maintien, b.double)
-      : await telemetrie.declencher(b.action)
+    const resultat = b.console
+      ? await clavier.executerConsole(b.console, ...joysticks(touches.get(action.id)?.reglage || {}))
+      : auClavier(b)
+        ? await clavier.taper(b.action, b.touche, b.maintien, b.double)
+        : await telemetrie.declencher(b.action)
     if (resultat !== 'OK' && !resultat.startsWith('touche ')) {
       streamDeck.logger.warn(b.action + ' : ' + resultat)
       await action.showAlert()

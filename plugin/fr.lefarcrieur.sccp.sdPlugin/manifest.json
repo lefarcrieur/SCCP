@@ -2,7 +2,7 @@
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "UUID": "fr.lefarcrieur.sccp",
   "Name": "SCCP",
-  "Version": "0.7.0.0",
+  "Version": "0.8.1.0",
   "Author": "Lefarcrieur",
   "Description": "Commandes Star Citizen. Projet non officiel, ni approuvé ni soutenu par Roberts Space Industries ou Cloud Imperium Games.",
   "Category": "SCCP",

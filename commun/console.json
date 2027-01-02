@@ -1,0 +1,12 @@
+[
+  {"libelle": "Screen info off", "action": "console_info_0", "page": "Console", "console": "r_DisplayInfo 0", "actif": false},
+  {"libelle": "Screen info 1", "action": "console_info_1", "page": "Console", "console": "r_DisplayInfo 1", "actif": false},
+  {"libelle": "Screen info 2", "action": "console_info_2", "page": "Console", "console": "r_DisplayInfo 2", "actif": false},
+  {"libelle": "Screen info 3", "action": "console_info_3", "page": "Console", "console": "r_DisplayInfo 3", "actif": false},
+  {"libelle": "Screen info 4", "action": "console_info_4", "page": "Console", "console": "r_DisplayInfo 4", "actif": false},
+  {"libelle": "Session QR on", "action": "console_session_on", "page": "Console", "console": "r_DisplaySessionInfo 1", "actif": false},
+  {"libelle": "Session QR off", "action": "console_session_off", "page": "Console", "console": "r_DisplaySessionInfo 0", "actif": false},
+  {"libelle": "Frame graph on", "action": "console_graph_on", "page": "Console", "console": "r_DisplayFrameGraph 1", "actif": false},
+  {"libelle": "Frame graph off", "action": "console_graph_off", "page": "Console", "console": "r_DisplayFrameGraph 0", "actif": false},
+  {"libelle": "Swap joysticks", "action": "console_joysticks", "page": "Console", "console": "pp_ResortDevices joystick {a} {b}", "actif": false}
+]

@@ -31,4 +31,5 @@ export const STYLES = [
 ]
 export const NOMS = { toggle_flashlight: 'Flashlight', pc_pit_inventory: 'Inventory', visor_wipe: 'Wipe Visor',
   mobiglas: 'MobiGlas', v_starmap: 'Starmap', v_lights: 'Lights', v_lights_on: 'Lights On',
-  v_lights_off: 'Lights Off', emote_attention: 'Attention', emote_atease: 'At Ease' }
+  v_lights_off: 'Lights Off', emote_attention: 'Attention', emote_atease: 'At Ease',
+  consume: 'Use' }

@@ -570,7 +570,7 @@
 "ship_recall": "Chamar último veículo",
 "pl_hud_open_scoreboard": "Placar",
 "dismiss_corpse_marker": "Remover marcador do corpo",
-"consume": "Atirar",
+"consume": "Usar",
 "port_modification_select": "Modificar encaixes",
 "force_respawn": "Forçar ressurgimento",
 "prone_rollleft": "Rolar à esquerda (deitado)",
@@ -715,5 +715,15 @@
 "view_fov_out": "Campo de visão −",
 "view_fstop_in": "Profundidade de campo +",
 "view_fstop_out": "Profundidade de campo −",
-"view_restore_defaults": "Redefinir visão"
+"view_restore_defaults": "Redefinir visão",
+"console_info_0": "Informações na tela off",
+"console_info_1": "Informações na tela 1",
+"console_info_2": "Informações na tela 2",
+"console_info_3": "Informações na tela 3",
+"console_info_4": "Informações na tela 4",
+"console_session_on": "QR da sessão on",
+"console_session_off": "QR da sessão off",
+"console_graph_on": "Gráfico desemp. on",
+"console_graph_off": "Gráfico desemp. off",
+"console_joysticks": "Trocar joysticks"
 }

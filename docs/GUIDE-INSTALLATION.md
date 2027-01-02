@@ -19,14 +19,15 @@ SCCP lit lui-même la phrase secrète dans les réglages du jeu : vous n'avez ri
 ### 2. Installer SCCP
 1. Lancez `SCCP Setup`. L'installateur n'est pas signé : Windows peut afficher un avertissement.
 2. Lisez l'avertissement et acceptez-le, puis choisissez le dossier.
-3. Sur la dernière fenêtre, cochez **Installer aussi le plugin Stream Deck** si vous le voulez, puis cliquez sur **Terminer**.
-4. Si vous avez coché la case, confirmez l'installation dans le logiciel Stream Deck.
+3. Sur la dernière fenêtre, cochez **Installer aussi le plugin Stream Deck et les icônes** si vous le voulez, puis cliquez sur **Terminer**.
+4. Si vous avez coché la case, confirmez dans le logiciel Stream Deck. Le pack d'icônes s'installe en français sur un Windows français, sinon en anglais.
 
 Si SCCP ne trouve pas le jeu, choisissez le dossier `StarCitizen` ou `LIVE` quand il le demande.
 
 ### 3. Installer le plugin plus tard, ou seul
 - Dans SCCP : **Réglages → Stream Deck → Installer le plugin**.
-- Sans SCCP : double-cliquez sur `fr.lefarcrieur.sccp.streamDeckPlugin`.
+- Sans SCCP : double-cliquez sur `fr.lefarcrieur.sccp.streamDeckPlugin`, puis sur le pack d'icônes voulu (le plugin seul ne les contient pas).
+- Packs d'icônes, même si le plugin est déjà installé : **Réglages → Stream Deck → Icônes en français** ou **en anglais**.
 
 ### 4. Premiers réglages
 - **SCCP** : choisissez les boutons dans **Réglages → Boutons**, placez-les avec **MODIFIER**, réglez l'écran, la langue, les couleurs et les alertes.
@@ -65,14 +66,15 @@ SCCP reads the passphrase from the game settings by itself: you do not need to c
 ### 2. Install SCCP
 1. Run `SCCP Setup`. The installer is not signed: Windows may show a warning.
 2. Read and accept the notice, then choose the folder.
-3. On the last window, tick **Also install the Stream Deck plugin** if you want it, then click **Finish**.
-4. If you ticked the box, confirm the installation in the Stream Deck software.
+3. On the last window, tick **Also install the Stream Deck plugin and icons** if you want it, then click **Finish**.
+4. If you ticked the box, confirm in the Stream Deck software. The icon pack is installed in French on a French Windows, otherwise in English.
 
 If SCCP cannot find the game, choose the `StarCitizen` or `LIVE` folder when asked.
 
 ### 3. Install the plugin later, or on its own
 - In SCCP: **Settings → Stream Deck → Install the plugin**.
-- Without SCCP: double-click `fr.lefarcrieur.sccp.streamDeckPlugin`.
+- Without SCCP: double-click `fr.lefarcrieur.sccp.streamDeckPlugin`, then the icon pack you want (the plugin alone does not include them).
+- Icon packs, even if the plugin is already installed: **Settings → Stream Deck → English icons** or **French icons**.
 
 ### 4. First setup
 - **SCCP**: pick the buttons in **Settings → Buttons**, place them with **EDIT**, set the screen, language, colours and alerts.

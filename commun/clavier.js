@@ -41,8 +41,20 @@ function lireFichier (fichier) {
   return memoire.xml
 }
 
-// Touche choisie en jeu, sinon la touche par défaut
+// Caméra libre : ses commandes ne sont prises en compte que touche F4 (par défaut) maintenue
+const MODIF_CAMERA = 'view_enable_camview_mode'
+const commandeCamera = action => action.startsWith('view_') && action !== MODIF_CAMERA
+
+// La combinaison à envoyer, touche de caméra comprise
 function lireTouche (action, defaut) {
+  const combinaison = toucheSeule(action, defaut)
+  if (!combinaison || !commandeCamera(action)) return combinaison
+  const camera = toucheSeule(MODIF_CAMERA, 'f4')
+  return combinaison.split('+').includes(camera) ? combinaison : camera + '+' + combinaison
+}
+
+// Touche choisie en jeu, sinon la touche par défaut
+function toucheSeule (action, defaut) {
   try {
     const fichier = path.join(path.dirname(trouverReglages()), 'actionmaps.xml')
     const xml = lireFichier(fichier)
@@ -82,11 +94,13 @@ async function taper (action, defaut, maintien, double) {
   // Alt, Ctrl et Maj s'enfoncent avant la touche et se relâchent après elle,
   // avec un court délai : sinon le jeu peut voir la touche seule
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
-  const estModificateur = n => /^[lr](alt|ctrl|shift)$/.test(n)
+  const camera = commandeCamera(action) ? toucheSeule(MODIF_CAMERA, 'f4') : null
+  const estModificateur = n => /^[lr](alt|ctrl|shift)$/.test(n) || n === camera
+  const delai = camera ? 100 : 40
   const modificateurs = noms.filter(estModificateur)
   const touches = noms.filter(n => !estModificateur(n))
   for (const n of modificateurs) envoyer(n, false)
-  if (modificateurs.length) await pause(40)
+  if (modificateurs.length) await pause(delai)
   for (const n of touches) envoyer(n, false)
   await pause(maintien || 50)
   for (const n of [...touches].reverse()) envoyer(n, true)
@@ -96,9 +110,55 @@ async function taper (action, defaut, maintien, double) {
     await pause(50)
     for (const n of [...touches].reverse()) envoyer(n, true)
   }
-  if (modificateurs.length) await pause(40)
+  if (modificateurs.length) await pause(delai)
   for (const n of [...modificateurs].reverse()) envoyer(n, true)
   return 'touche ' + combinaison
 }
 
-module.exports = { taper, lireTouche }
+// Commandes console : ouvrir la console du jeu, écrire la commande, valider, refermer.
+// La touche console est celle à gauche du 1 (² sur un clavier français).
+const TOUCHE_CONSOLE = 41, ENTREE = 28
+const attendre = ms => new Promise(resolve => setTimeout(resolve, ms))
+const frapper = (code, drapeaux) => SendInput(1, [{ type: 1, u: { ki: { wVk: 0, wScan: code, dwFlags: drapeaux, time: 0, dwExtraInfo: 0 } } }], koffi.sizeof(INPUT))
+async function appuyer (code) {
+  frapper(code, 8)
+  await attendre(50)
+  frapper(code, 8 | 2)
+}
+let consoleOccupee = false
+async function ecrireConsole (commande) {
+  if (consoleOccupee) return 'Console occupée'
+  if (!jeuAuPremierPlan()) return 'Star Citizen n\'est pas au premier plan'
+  consoleOccupee = true
+  try {
+    await appuyer(TOUCHE_CONSOLE)
+    await attendre(100)
+    if (!jeuAuPremierPlan()) return 'Star Citizen n\'est pas au premier plan'
+    // Écrit les caractères eux-mêmes, tous en un seul envoi : le résultat ne dépend pas de la disposition du clavier
+    const lettres = [...commande].flatMap(l => [4, 4 | 2].map(drapeaux =>
+      ({ type: 1, u: { ki: { wVk: 0, wScan: l.charCodeAt(0), dwFlags: drapeaux, time: 0, dwExtraInfo: 0 } } })))
+    SendInput(lettres.length, lettres, koffi.sizeof(INPUT))
+    await attendre(50)
+    await appuyer(ENTREE)
+    await attendre(100)
+    await appuyer(TOUCHE_CONSOLE)
+    return 'OK'
+  } finally {
+    consoleOccupee = false
+  }
+}
+
+// Remplace {a} et {b} par les deux joysticks choisis, de 1 à 8 et différents
+function completer (commande, a = 1, b = 2) {
+  if (!commande.includes('{a}')) return commande
+  const [x, y] = [Number(a), Number(b)]
+  const valable = n => Number.isInteger(n) && n >= 1 && n <= 8
+  return valable(x) && valable(y) && x !== y ? commande.replace('{a}', x).replace('{b}', y) : null
+}
+
+const executerConsole = async (commande, a, b) => {
+  const complete = completer(commande, a, b)
+  return complete ? ecrireConsole(complete) : 'Choisir deux joysticks différents'
+}
+
+module.exports = { taper, lireTouche, executerConsole, completer }

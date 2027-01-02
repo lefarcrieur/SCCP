@@ -56,6 +56,10 @@ Les captures montrent des données simulées. / Screenshots show simulated data.
 
 Le bouton Refroidissement n’a pas de marche-arrêt : seuls − et + agissent. Le jeu ne lui donne pas de touche par défaut : réglez-en une dans les options du jeu.
 
+**Commandes console** (facultatives) : affichage des infos (`r_DisplayInfo` 0 à 4), QR code de session, graphique de performance et ordre des joysticks. Elles sont masquées au départ : activez-les dans **Réglages → Boutons**, famille Interface, sous-catégorie Console. SCCP ouvre la console du jeu, écrit la commande, la valide et referme. La console doit rester sur sa touche d’origine (à gauche du 1, soit ² sur un clavier français).
+
+Le bouton **Joysticks** demande deux numéros différents, de 1 à 8, puis envoie `pp_ResortDevices`. **Il n’a pas été testé en jeu** : il peut modifier l’attribution de vos contrôleurs, notez-la avant de l’essayer.
+
 **Emotes** : sur la page On foot, le bouton EMOTES ouvre la liste, classée par catégories.
 
 Seuls les échecs sont signalés : si une commande ne part pas, un message indique pourquoi.
@@ -99,7 +103,7 @@ Touchez **RÉGLAGES**, puis choisissez une page à gauche. **← RETOUR** revien
 
 S’y ajoutent les alertes majeures du vaisseau et les contrats à moins de 5 minutes. **Valeurs par défaut** remet tout comme au départ.
 
-**Stream Deck** – installer ou mettre à jour le plugin.
+**Stream Deck** – installer ou mettre à jour le plugin, et installer les packs d’icônes (français ou anglais).
 
 **À propos** – le projet, vos données et les mises à jour. Au démarrage, SCCP demande à GitHub le numéro de la dernière version, sans rien envoyer d’autre (GitHub voit votre adresse IP). S’il en existe une plus récente, une pastille orange apparaît sur **RÉGLAGES** et un bouton **TÉLÉCHARGER** ouvre la page de téléchargement ; l’installation reste manuelle. Décochez **Vérifier au démarrage** pour désactiver cette vérification.
 
@@ -115,10 +119,11 @@ Le plugin fonctionne même quand SCCP est fermé.
 - **Commande** : la touche se remplit quand la fonction est active. Une onde la traverse à l’appui ou quand son état change en jeu. Pour les commandes sensibles, maintenez jusqu’au rouge, puis relâchez.
 - **Information** : jauges (boucliers et chaque face, coque, carburants, santé, oxygène, faim, soif, boost), personnage (température corporelle, cœur, ivresse, portefeuille, CrimeStat), lieu, environnement, vol (dont force G, leurres et brouillage), vaisseau, saut quantique (préparation, calibrage, destination, distance), contrat suivi et alertes. Un bref éclat signale un changement de lieu, de saut ou d’alerte. Les seuils d’alerte sont ceux réglés dans SCCP.
 - La langue des touches Information se choisit dans leur panneau.
+- Pour la touche console **Joysticks**, les deux numéros se choisissent dans le panneau.
 - Le plugin n’a pas de boutons − et + : il propose des touches séparées pour diminuer, augmenter, minimum et maximum.
 - Le changement de page automatique n’est pas encore disponible.
 
-**Pack d’icônes** (facultatif) : sur la page de téléchargement, prenez `SCCP-FR.streamDeckIconPack` ou `SCCP-EN.streamDeckIconPack` et double-cliquez dessus. Il contient des images pour vos touches **Dossier**, **Page** ou raccourci (pages, réglages, vue, commandes, informations). Ne les posez pas sur les touches **Commande** et **Information** de SCCP : l’image choisie masquerait leur affichage en direct.
+**Pack d’icônes** (facultatif) : installez-le depuis SCCP (**Réglages → Stream Deck → Icônes en français** ou **en anglais**), ou prenez `SCCP-FR.streamDeckIconPack` ou `SCCP-EN.streamDeckIconPack` sur la page de téléchargement et double-cliquez dessus. Il contient des images pour vos touches **Dossier**, **Page** ou raccourci (pages, réglages, vue, commandes, informations). Ne les posez pas sur les touches **Commande** et **Information** de SCCP : l’image choisie masquerait leur affichage en direct.
 
 ### 7. En cas de problème
 
@@ -186,6 +191,10 @@ The screenshots show the French interface.
 
 The Cooler button has no on/off: only − and + act. The game gives it no default key: set one in the game options.
 
+**Console commands** (optional): info display (`r_DisplayInfo` 0 to 4), session QR code, performance graph and joystick order. They are hidden at first: turn them on in **Settings → Buttons**, Interface family, Console subcategory. SCCP opens the game console, types the command, confirms it and closes it. The console must stay on its default key (left of 1).
+
+The **Joysticks** button asks for two different numbers, 1 to 8, then sends `pp_ResortDevices`. **It has not been tested in game**: it can change how your controllers are assigned, so note your setup before trying it.
+
 **Emotes**: on the On foot page, the EMOTES button opens the list, sorted by category.
 
 Only failures are reported: if a command cannot be sent, a message says why.
@@ -229,7 +238,7 @@ Tap **SETTINGS**, then pick a page on the left. **← BACK** returns to the main
 
 Major ship warnings and contracts with less than 5 minutes left are also alerted. **Default values** restores everything.
 
-**Stream Deck** – install or update the plugin.
+**Stream Deck** – install or update the plugin, and install the icon packs (English or French).
 
 **About** – the project, your data and updates. At startup, SCCP asks GitHub for the latest version number and sends nothing else (GitHub sees your IP address). If a newer one exists, an orange dot appears on **SETTINGS** and a **DOWNLOAD** button opens the download page; installing remains manual. Untick **Check at startup** to turn this check off.
 
@@ -245,10 +254,11 @@ The plugin works even when SCCP is closed.
 - **Command**: the key fills up when the function is active. A wave crosses it when pressed or when its state changes in game. For sensitive commands, hold until red, then release.
 - **Information**: gauges (shields and each face, hull, fuels, health, oxygen, hunger, thirst, boost), character (body temperature, heart rate, intoxication, wallet, CrimeStat), location, environment, flight (including G-force, decoys and noise), ship, quantum travel (spool, calibration, destination, distance), tracked contract and alerts. A short flash signals a change of location, jump or alert. Alert thresholds are those set in SCCP.
 - The language of Information keys is chosen in their panel.
+- For the **Joysticks** console key, both numbers are chosen in the panel.
 - The plugin has no − and + buttons: it offers separate keys for decrease, increase, minimum and maximum.
 - Automatic page switching is not available yet.
 
-**Icon pack** (optional): from the download page, get `SCCP-EN.streamDeckIconPack` or `SCCP-FR.streamDeckIconPack` and double-click it. It provides images for your **Folder**, **Page** or shortcut keys (pages, settings, view, commands, information). Do not put them on SCCP **Command** and **Information** keys: a chosen image would hide their live display.
+**Icon pack** (optional): install it from SCCP (**Settings → Stream Deck → English icons** or **French icons**), or get `SCCP-EN.streamDeckIconPack` or `SCCP-FR.streamDeckIconPack` from the download page and double-click it. It provides images for your **Folder**, **Page** or shortcut keys (pages, settings, view, commands, information). Do not put them on SCCP **Command** and **Information** keys: a chosen image would hide their live display.
 
 ### 7. Troubleshooting
 
