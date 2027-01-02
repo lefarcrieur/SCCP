@@ -97,7 +97,7 @@ export function touche ({ libelle, icone, couleur, pied = '', allume, arme, hors
     ? DESSINS[icone.slice(4)].replace('{a}', valeurs?.[0]).replace('{b}', valeurs?.[1]).replaceAll('FOND', arme ? '#cc3333' : allume ? teinte : '#14171b')
     : ICONES[icone]
   const trait = (epaisseur, opacite) =>
-    `<g transform="${serre ? 'translate(54 13) scale(1.5)' : 'translate(46 18) scale(2.15)'}" fill="none" color="${encre}" stroke="${encre}" stroke-width="${epaisseur}" stroke-opacity="${opacite}" stroke-linecap="round" stroke-linejoin="round">${motif}</g>`
+    `<g transform="${serre ? 'translate(54 13) scale(1.5)' : lignes.length > 1 && pied ? 'translate(50.4 14) scale(1.8)' : 'translate(46 18) scale(2.15)'}" fill="none" color="${encre}" stroke="${encre}" stroke-width="${epaisseur}" stroke-opacity="${opacite}" stroke-linecap="round" stroke-linejoin="round">${motif}</g>`
   const depart = pied ? (serre ? 108 : 101) : 112
   const interligne = taille - 2
   // Les dessins de commande ont des aplats : pas de halo, qui les doublerait

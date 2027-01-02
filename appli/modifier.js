@@ -55,7 +55,7 @@ function accorder (parOnglet, liste) {
 function boutonMenuEmotes () {
   const menu = creer('button', '', 'emplacement')
   menu.style.setProperty('--c', VIOLET)
-  menu.append(dessin('screen'), creer('span', 'Emotes', 'nom'))
+  menu.append(dessin('cmd:emote_wave'), creer('span', 'Emotes', 'nom'))
   menu.onclick = ouvrirEmotes
   return menu
 }

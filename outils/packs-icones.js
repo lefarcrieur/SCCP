@@ -12,7 +12,7 @@ const commun = f => require(path.join(racine, 'commun', f))
 const module_ = f => import(pathToFileURL(path.join(plugin, 'bin', f)).href)
 
 const PAGES = [['On foot', 'helmet', '#e8b45c'], ['Flight', 'map', '#46d3c2'], ['Scan', 'scan', '#ab97ee'], ['Mining', 'pick', '#f2d94e'],
-  ['Salvage', 'recycle', '#63d471'], ['Other', 'screen', '#b4c2ce'], ['Emotes', 'screen', '#8390ff'],
+  ['Salvage', 'recycle', '#63d471'], ['Other', 'screen', '#b4c2ce'], ['Emotes', 'cmd:emote_wave', '#8390ff'],
   [['Réglages', 'Settings'], 'cog', '#b4c2ce'], [['Vue', 'View'], 'oeil', '#5bbbe6']]
 const FAMILLES = { vol: ['Vol', 'Flight'], navigation: ['Navigation', 'Navigation'], combat: ['Combat', 'Combat'], defense: ['Défense', 'Defence'],
   energie: ['Énergie', 'Power'], metiers: ['Métiers', 'Jobs'], acces: ['Accès et sièges', 'Access and seats'], personnage: ['Personnage', 'Character'],

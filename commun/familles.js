@@ -70,7 +70,7 @@
       ['Déplacement', /move|gp_|jump|crouch|prone|sprint|walk|lean|ledge|eva_|zgt_|speed/]]],
     ['interface', 'Interface', 'screen', COULEURS.interface, [['Console', /^console_/], ['Écrans MFD', /mfd/], ['Caméra, vues', /view|look|spectate/], ['Casque VR', /hmd|headtrack/]]],
     ['communication', 'Radio, social', 'ammo', COULEURS.communication, []],
-    ['emotes', 'Emotes', 'screen', '#ab97ee', []]
+    ['emotes', 'Emotes', 'cmd:emote_wave', '#ab97ee', []]
   ]
   const groupe = b => b.page === 'Emotes' || /^emote_/i.test(b.action) ? 'emotes' : famille(b)
   function sousGroupe (b) {
