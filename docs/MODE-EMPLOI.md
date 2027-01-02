@@ -121,7 +121,6 @@ Le plugin fonctionne même quand SCCP est fermé.
 - La langue des touches Information se choisit dans leur panneau.
 - Pour la touche console **Joysticks**, les deux numéros se choisissent dans le panneau.
 - Le plugin n’a pas de boutons − et + : il propose des touches séparées pour diminuer, augmenter, minimum et maximum.
-- Le changement de page automatique n’est pas encore disponible.
 
 **Pack d’icônes** (facultatif) : installez-le depuis SCCP (**Réglages → Stream Deck → Icônes en français** ou **en anglais**), ou prenez `SCCP-FR.streamDeckIconPack` ou `SCCP-EN.streamDeckIconPack` sur la page de téléchargement et double-cliquez dessus. Il contient des images pour vos touches **Dossier**, **Page** ou raccourci (pages, réglages, vue, commandes, informations). Ne les posez pas sur les touches **Commande** et **Information** de SCCP : l’image choisie masquerait leur affichage en direct.
 
@@ -256,7 +255,6 @@ The plugin works even when SCCP is closed.
 - The language of Information keys is chosen in their panel.
 - For the **Joysticks** console key, both numbers are chosen in the panel.
 - The plugin has no − and + buttons: it offers separate keys for decrease, increase, minimum and maximum.
-- Automatic page switching is not available yet.
 
 **Icon pack** (optional): install it from SCCP (**Settings → Stream Deck → English icons** or **French icons**), or get `SCCP-EN.streamDeckIconPack` or `SCCP-FR.streamDeckIconPack` from the download page and double-click it. It provides images for your **Folder**, **Page** or shortcut keys (pages, settings, view, commands, information). Do not put them on SCCP **Command** and **Information** keys: a chosen image would hide their live display.
 

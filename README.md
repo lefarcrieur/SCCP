@@ -38,7 +38,6 @@ Images avec des données simulées. Voir aussi le **mode d'emploi** ([en ligne](
 - c'est à vous de paramétrer les boutons et les seuils, et de les vérifier en jeu.
 
 ### À venir
-- **Changement de page automatique sur le Stream Deck** selon la situation (à pied, vol, scan, minage, recyclage).
 - **Fonction de groupe** : voir la santé à pied, les boucliers et la coque de ses amis, sur invitation et avec l'accord de chacun. Elle ne sera développée que si RSI l'autorise.
 - **Autres évolutions du plugin Stream Deck**, dans de futures mises à jour.
 
@@ -94,7 +93,6 @@ Images use simulated data. See also the **user guide** ([online](docs/MODE-EMPLO
 - setting up buttons and thresholds, and checking them in game, is up to you.
 
 ### Coming later
-- **Automatic page switching on the Stream Deck** depending on the situation (on foot, flight, scan, mining, salvage).
 - **Group feature**: see your friends' health on foot, shields and hull, by invitation and with everyone's consent. It will only be built if RSI allows it.
 - **Other Stream Deck plugin improvements**, in future updates.
 
